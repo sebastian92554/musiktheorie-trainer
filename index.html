@@ -631,7 +631,27 @@
         const _referrer = new URLSearchParams(window.location.search).get('utm_source') || document.referrer || 'direct';
         const _sid = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
 
+        // Grobe Browser-Familie für page_view (wie in den Trainern): kein Fingerprint, nur Browser/System.
+        const _browser = (function () {
+            const ua = navigator.userAgent || '';
+            const os = (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'iOS'
+                : /Android/.test(ua) ? 'Android'
+                : /CrOS/.test(ua) ? 'ChromeOS'
+                : /Windows/.test(ua) ? 'Windows'
+                : /Macintosh/.test(ua) ? 'macOS'
+                : /Linux/.test(ua) ? 'Linux' : 'andere';
+            const b = /Edg\//.test(ua) ? 'Edge'
+                : /SamsungBrowser/.test(ua) ? 'Samsung'
+                : /OPR\/|Opera/.test(ua) ? 'Opera'
+                : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+                : /Chrome|CriOS/.test(ua) ? 'Chrome'
+                : /Safari/.test(ua) ? 'Safari' : 'andere';
+            return b + '/' + os;
+        })();
+
         function _trackLanding(eventType, trainer, payload) {
+            // Automatisierte Browser (Monitor, Crawler, Prerender) zählen nicht – wie in den Trainern.
+            if (navigator.webdriver || /HeadlessChrome|PhantomJS/.test(navigator.userAgent || '')) return;
             try {
                 navigator.sendBeacon(_TRACK_URL, JSON.stringify({
                     schema: 3, env: _env, eventType: eventType,
@@ -642,7 +662,7 @@
             } catch (e) {}
         }
 
-        _trackLanding('page_view', 'Landing', {});
+        _trackLanding('page_view', 'Landing', { browser: _browser });
 
         // Suchregister: Begriffe aus REGISTER (Knotennamen, Chip-Namen, Sub-Skill-Labels, Kartentitel) plus
         // gängige Schülerwörter (BEGRIFFE, von Hand gepflegt; register_erzeugen.js prüft, dass jeder Schlüssel existiert).

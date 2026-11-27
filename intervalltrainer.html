@@ -1691,8 +1691,28 @@
                 return 'desktop';
             },
 
+            // Grobe Browser-Familie für page_view (Auswertung automatisierter Aufrufe, Nov 2026): kein Fingerprint, nur Browser/System.
+            browser() {
+                const ua = navigator.userAgent || '';
+                const os = (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'iOS'
+                    : /Android/.test(ua) ? 'Android'
+                    : /CrOS/.test(ua) ? 'ChromeOS'
+                    : /Windows/.test(ua) ? 'Windows'
+                    : /Macintosh/.test(ua) ? 'macOS'
+                    : /Linux/.test(ua) ? 'Linux' : 'andere';
+                const b = /Edg\//.test(ua) ? 'Edge'
+                    : /SamsungBrowser/.test(ua) ? 'Samsung'
+                    : /OPR\/|Opera/.test(ua) ? 'Opera'
+                    : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+                    : /Chrome|CriOS/.test(ua) ? 'Chrome'
+                    : /Safari/.test(ua) ? 'Safari' : 'andere';
+                return b + '/' + os;
+            },
+
             _send(eventType, payload) {
                 if (!this.scriptURL || !this.sessionId) return;
+                // Automatisierte Browser (Monitor, Crawler, Prerender; 19.–25.11.2026 alle 30 Min ein page_view) zählen nicht.
+                if (navigator.webdriver || /HeadlessChrome|PhantomJS/.test(navigator.userAgent || '')) return;
                 // Lokales/Test-Tracking sendet NICHT (env=dev via Host-Autoerkennung).
                 // Opt-in für bewusste Pipeline-Tests: localStorage.musik_tracking_send='1'.
                 if (this.env() === 'dev') { try { if (localStorage.getItem('musik_tracking_send') !== '1') return; } catch (e) { return; } }
@@ -1736,7 +1756,7 @@
                 this.sessionStart = Date.now();
                 this.lastActivity = Date.now();
 
-                this._send('page_view', {});
+                this._send('page_view', { browser: this.browser() });
                 // Hilfe im Endbildschirm aufgeklappt (im Feld meldet das woranPanel selbst, phase 'open'); toggle steigt nicht auf → capture
                 document.addEventListener('toggle', e => {
                     const d = e.target;
