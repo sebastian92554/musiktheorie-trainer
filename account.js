@@ -162,6 +162,14 @@
         .then(function (r) { if (r && r.ok) _clearSession(); return r; });
     },
 
+    // Neuen Wiederherstellungs-Code erzeugen (nur angemeldet; der alte wird ungültig).
+    // Erfolg → { ok:true, recovery_code:'XXXX-XXXX-XXXX' } (Code dem Nutzer EINMAL zeigen!).
+    newRecoveryCode: function () {
+      var s = _session();
+      if (!s) return Promise.resolve({ ok: false, error: 'not_logged_in' });
+      return _post({ action: 'new_recovery_code', username: s.username, password: s.password });
+    },
+
     // Abmelden: letzter Sync (best effort) → Fortschritt + Session leeren.
     logout: function () {
       var s = _session();
@@ -315,6 +323,7 @@
 <div class="acc-overlay" id="acc-m-settings"><div class="acc-modal">
   <h3>Einstellungen</h3>
   <div class="acc-settings-list">
+    <button class="acc-settings-item" data-acc="open-newcode">Neuen Wiederherstellungs-Code erzeugen</button>
     <button class="acc-settings-item danger" data-acc="open-delete">Konto löschen</button>
     <!-- künftige Einträge hier (z.B. Auswertung) -->
   </div>
@@ -329,6 +338,27 @@
   <div class="acc-actions">
     <button class="acc-btn ghost" data-acc="close">Abbrechen</button>
     <button class="acc-btn danger" data-acc="delete-confirm">Endgültig löschen</button>
+  </div>
+</div></div>
+
+<div class="acc-overlay" id="acc-m-newcode"><div class="acc-modal">
+  <div id="acc-nc-form">
+    <h3>Neuen Wiederherstellungs-Code erzeugen</h3>
+    <p class="sub">Mit dem Code kannst du ein neues Passwort setzen, falls du deins vergisst.</p>
+    <div class="acc-warn-red">⚠️ Dein bisheriger Code wird ungültig.</div>
+    <div class="acc-msg" id="acc-nc-msg"></div>
+    <div class="acc-actions">
+      <button class="acc-btn ghost" data-acc="close">Abbrechen</button>
+      <button class="acc-btn" data-acc="newcode-submit">Neuen Code erzeugen</button>
+    </div>
+  </div>
+  <div id="acc-nc-success" style="display:none">
+    <div class="acc-hint-green">Neuer Code erzeugt!</div>
+    <p style="margin:.85rem 0 0;font-size:.9rem">Dein alter Code ist jetzt ungültig. Schreib dir den <b>neuen Wiederherstellungs-Code</b> auf:</p>
+    <div class="acc-reccode" id="acc-nc-code"></div>
+    <button class="acc-btn ghost" id="acc-nc-copy" style="width:100%">Code kopieren</button>
+    <div class="acc-warn-red" style="margin-top:.9rem">⚠️ <b>Wichtig:</b> Bewahre deinen <b>Nutzernamen</b> und diesen <b>Code</b> gut auf. Vergisst du den Nutzernamen — oder Passwort <b>und</b> Code — ist dein Konto nicht wiederherstellbar und dein Fortschritt <b>unwiderruflich verloren</b>.</div>
+    <div class="acc-actions"><button class="acc-btn" data-acc="close">Fertig</button></div>
   </div>
 </div></div>
 
@@ -356,6 +386,7 @@
     invalid_credentials: 'Name oder Passwort falsch.',
     invalid_recovery: 'Wiederherstellungs-Code stimmt nicht.',
     unknown_action: 'Unbekannte Aktion.',
+    not_logged_in: 'Du bist nicht mehr angemeldet.',
     server_error: 'Serverfehler — bitte später erneut.'
   };
   function _errText(r) { return (r && r.error && ERR[r.error]) ? ERR[r.error] : 'Unerwarteter Fehler.'; }
@@ -384,9 +415,12 @@
     if (_confirmResolve) { var rz = _confirmResolve; _confirmResolve = null; rz(false); }
     var ov = document.querySelectorAll('.acc-overlay');
     for (var i = 0; i < ov.length; i++) ov[i].classList.remove('active');
-    ['acc-reg-msg', 'acc-log-msg', 'acc-res-msg', 'acc-del-msg'].forEach(function (i) { var e = _el(i); if (e) e.textContent = ''; });
+    ['acc-reg-msg', 'acc-log-msg', 'acc-res-msg', 'acc-del-msg', 'acc-nc-msg'].forEach(function (i) { var e = _el(i); if (e) e.textContent = ''; });
     _show('acc-reg-form', true); _show('acc-reg-success', false);
     _show('acc-res-form', true); _show('acc-res-success', false);
+    _show('acc-nc-form', true); _show('acc-nc-success', false);
+    // Gezeigte Codes nicht im DOM stehen lassen (Schulgeräte): nach „Fertig“ sind sie weg.
+    ['acc-reg-code', 'acc-res-newcode', 'acc-nc-code'].forEach(function (i) { var e = _el(i); if (e) e.textContent = ''; });
     ['acc-reg-user', 'acc-reg-pw', 'acc-log-user', 'acc-log-pw', 'acc-res-user', 'acc-res-code', 'acc-res-pw']
       .forEach(function (i) { var e = _el(i); if (e) e.value = ''; });
   }
@@ -460,6 +494,23 @@
     }).catch(function () { _busy = false; _setMsg('acc-del-msg', 'Keine Verbindung zum Server.', false); });
   }
 
+  // Neuer Wiederherstellungs-Code (Einstellungen): wie Registrieren/Reset – während der Anfrage gesperrt,
+  // danach der Code einmalig im selben Fenster, das nur „Fertig“ schließt (_codeShowing).
+  function _doNewCode() {
+    if (_busy) return;
+    _setMsg('acc-nc-msg', '…', true);
+    _busy = true;
+    Account.newRecoveryCode().then(function (r) {
+      _busy = false;
+      if (r && r.ok) {
+        _openModal('acc-m-newcode');   // falls doch geschlossen: Fenster mit dem neuen Code wieder zeigen
+        _el('acc-nc-code').textContent = r.recovery_code;
+        _wireCopy('acc-nc-copy', r.recovery_code);
+        _show('acc-nc-form', false); _show('acc-nc-success', true);
+      } else { _setMsg('acc-nc-msg', _errText(r), false); }
+    }).catch(function () { _busy = false; _setMsg('acc-nc-msg', 'Keine Verbindung zum Server.', false); });
+  }
+
   var _saveState = null; // null = aus | 'saved' | 'saving' | 'unsaved' (Office-365-artig)
 
   function _statusIcon() {
@@ -499,6 +550,8 @@
       case 'logout': _doLogout(); break;
       case 'open-settings': _openModal('acc-m-settings'); break;
       case 'open-delete': _openModal('acc-m-delete'); break;
+      case 'open-newcode': _openModal('acc-m-newcode'); break;
+      case 'newcode-submit': _doNewCode(); break;
       case 'delete-confirm': _doDelete(); break;
       case 'confirm-ok': { var r = _confirmResolve; _confirmResolve = null; _closeModals(); if (r) r(true); break; }
     }
@@ -526,14 +579,17 @@
     document.addEventListener('click', _onClick);
     // Schließen wie auf den meisten Seiten: Escape und Tipp auf den dunklen Hintergrund (nur wenn Drücken und Loslassen
     // beide auf dem Hintergrund liegen, damit eine Textauswahl im Fenster den Dialog nicht schließt).
-    // Ausnahme: Solange ein Wiederherstellungs-Code im Fenster steht, schließt nur „Fertig“ – der Code wird genau einmal
-    // gezeigt (Server speichert nur den Hash), ein versehentlicher Tipp daneben würde ihn unwiederbringlich verlieren.
-    // Ebenso gesperrt, solange eine Anfrage läuft (_busy).
+    // Ausnahme: Solange ein Wiederherstellungs-Code im Fenster steht (Registrieren, Passwort-Reset, neuer Code aus den
+    // Einstellungen), schließt nur „Fertig“ – der Code wird genau einmal gezeigt (Server speichert nur den Hash), ein
+    // versehentlicher Tipp daneben würde ihn unwiederbringlich verlieren. Ebenso gesperrt, solange eine Anfrage läuft (_busy).
     function _codeShowing() {
-      var reg = _el('acc-reg-success'), res = _el('acc-res-success');
-      return _busy ||
-             (reg && reg.style.display !== 'none' && _el('acc-m-register').classList.contains('active')) ||
-             (res && res.style.display !== 'none' && _el('acc-m-reset').classList.contains('active'));
+      if (_busy) return true;
+      var pairs = [['acc-reg-success', 'acc-m-register'], ['acc-res-success', 'acc-m-reset'], ['acc-nc-success', 'acc-m-newcode']];
+      for (var i = 0; i < pairs.length; i++) {
+        var box = _el(pairs[i][0]), modal = _el(pairs[i][1]);
+        if (box && modal && box.style.display !== 'none' && modal.classList.contains('active')) return true;
+      }
+      return false;
     }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.acc-overlay.active') && !_codeShowing()) _closeModals(); });
     var _downOnOverlay = false;

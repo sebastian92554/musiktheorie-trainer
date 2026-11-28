@@ -11,6 +11,11 @@
  *       Ausführen als: Ich · Zugriff: Jede:r (auch anonym)
  *  3. Web-App-URL (…/exec) notieren → kommt später in account.js.
  *
+ * STAND: Die Aktion new_recovery_code (handleNewRecoveryCode) ist seit 28.11.2026 im Konto-Projekt bereitgestellt
+ *  und gegen den Live-Server geprüft. Änderungen an dieser Datei immer im Apps-Script-Editor des KONTO-Projekts
+ *  nachziehen (NICHT im Tracking-Projekt; die Web-App-URL des Konto-Projekts beginnt mit AKfycbwOFSpk, siehe
+ *  account.js) und über „Bereitstellen“ → „Bereitstellung verwalten“ als „Neue Version“ bereitstellen (URL bleibt gleich).
+ *
  * SHEET: schreibt in Tab "Accounts" im bestehenden Tracking-Sheet
  *  (SHEET_ID unten). Tab wird automatisch angelegt, falls nicht vorhanden.
  *  Wer Account- und Tracking-Daten strikt trennen will: SHEET_ID auf ein
@@ -24,7 +29,7 @@
  * SICHERHEIT:
  *  - Passwörter & Recovery-Codes NUR als SHA-256(salt + ":" + wert) gespeichert.
  *  - Salt pro Nutzer (Utilities.getUuid()).
- *  - LockService NUR für Schreib-Aktionen (register/save/reset_password/delete).
+ *  - LockService NUR für Schreib-Aktionen (register/save/reset_password/delete/new_recovery_code).
  *    login/load sind lock-freie Lesezugriffe → kein Stau beim Klassen-Login.
  */
 
@@ -53,6 +58,7 @@ function doPost(e) {
       case 'load':            out = handleLoad(body);     break;
       case 'reset_password':  out = handleReset(body);    break;
       case 'delete':          out = handleDelete(body);   break;
+      case 'new_recovery_code': out = handleNewRecoveryCode(body); break;
       default:                out = { ok: false, error: 'unknown_action' };
     }
   } catch (err) {
@@ -166,6 +172,31 @@ function handleDelete(body) {
     }
     sh.deleteRow(rowNum);
     return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Neuer Wiederherstellungs-Code für Angemeldete (wie Backup-Codes bei GitHub/Discord, 28.11.2026).
+// Nutzername + Passwort werden wie bei save/delete geprüft – nie ohne gültige Anmeldung. Dann wird ein
+// neuer Code erzeugt, nur sein Hash gespeichert und der Klartext genau einmal zurückgegeben; der alte
+// Code ist damit ungültig. Der Code bleibt derselbe wie bei register/reset_password (_recoveryCode).
+function handleNewRecoveryCode(body) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(LOCK_MS);
+  try {
+    var sh = _sheet();
+    var rowNum = _findRow(sh, body.username);
+    if (rowNum === -1) return { ok: false, error: 'invalid_credentials' };
+    var row = sh.getRange(rowNum, 1, 1, 7).getValues()[0];
+    var salt = row[COL.salt - 1];
+    if (_sha256(salt + ':' + String(body.password || '')) !== row[COL.pw - 1]) {
+      return { ok: false, error: 'invalid_credentials' };
+    }
+    var newRecovery = _recoveryCode();
+    sh.getRange(rowNum, COL.rec).setValue(_sha256(salt + ':' + newRecovery));
+    sh.getRange(rowNum, COL.updated).setValue(new Date().toISOString());
+    return { ok: true, recovery_code: newRecovery };
   } finally {
     lock.releaseLock();
   }
