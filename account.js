@@ -249,7 +249,7 @@
 <div class="acc-overlay" id="acc-m-register"><div class="acc-modal">
   <div id="acc-reg-form">
     <h3>Registrieren</h3>
-    <p class="sub">Erstelle einen Account, um deinen Fortschritt geräteübergreifend zu speichern.</p>
+    <p class="sub">Erstelle ein Konto, um deinen Fortschritt geräteübergreifend zu speichern.</p>
     <div class="acc-warn-red">Wähle <b>NICHT deinen echten Namen</b> — denk dir einen Fantasienamen aus.</div>
     <label>Nutzername</label>
     <input id="acc-reg-user" autocomplete="off" placeholder="z. B. NotenNinja">
@@ -262,11 +262,11 @@
     </div>
   </div>
   <div id="acc-reg-success" style="display:none">
-    <div class="acc-hint-green">Account erstellt!</div>
+    <div class="acc-hint-green">Konto erstellt!</div>
     <p style="margin:.85rem 0 0;font-size:.9rem">Schreib dir diesen <b>Wiederherstellungs-Code</b> auf für den Fall, dass du dein Passwort vergessen solltest.</p>
     <div class="acc-reccode" id="acc-reg-code"></div>
     <button class="acc-btn ghost" id="acc-reg-copy" style="width:100%">Code kopieren</button>
-    <div class="acc-warn-red" style="margin-top:.9rem">⚠️ <b>Wichtig:</b> Bewahre deinen <b>Nutzernamen</b> und diesen <b>Code</b> gut auf. Vergisst du den Nutzernamen — oder Passwort <b>und</b> Code — ist dein Account nicht wiederherstellbar und dein gesamter Fortschritt <b>unwiderruflich verloren</b>.</div>
+    <div class="acc-warn-red" style="margin-top:.9rem">⚠️ <b>Wichtig:</b> Bewahre deinen <b>Nutzernamen</b> und diesen <b>Code</b> gut auf. Vergisst du den Nutzernamen — oder Passwort <b>und</b> Code — ist dein Konto nicht wiederherstellbar und dein gesamter Fortschritt <b>unwiderruflich verloren</b>.</div>
     <div class="acc-actions"><button class="acc-btn" data-acc="close">Fertig</button></div>
   </div>
 </div></div>
@@ -307,7 +307,7 @@
     <p style="margin:.85rem 0 0;font-size:.9rem">Dein alter Code ist jetzt ungültig. Schreib dir den <b>neuen Wiederherstellungs-Code</b> auf:</p>
     <div class="acc-reccode" id="acc-res-newcode"></div>
     <button class="acc-btn ghost" id="acc-res-copy" style="width:100%">Code kopieren</button>
-    <div class="acc-warn-red" style="margin-top:.9rem">⚠️ <b>Wichtig:</b> Bewahre deinen <b>Nutzernamen</b> und diesen <b>Code</b> gut auf. Vergisst du den Nutzernamen — oder Passwort <b>und</b> Code — ist dein Account nicht wiederherstellbar und dein Fortschritt <b>unwiderruflich verloren</b>.</div>
+    <div class="acc-warn-red" style="margin-top:.9rem">⚠️ <b>Wichtig:</b> Bewahre deinen <b>Nutzernamen</b> und diesen <b>Code</b> gut auf. Vergisst du den Nutzernamen — oder Passwort <b>und</b> Code — ist dein Konto nicht wiederherstellbar und dein Fortschritt <b>unwiderruflich verloren</b>.</div>
     <div class="acc-actions"><button class="acc-btn" data-acc="close">Fertig</button></div>
   </div>
 </div></div>
@@ -315,20 +315,29 @@
 <div class="acc-overlay" id="acc-m-settings"><div class="acc-modal">
   <h3>Einstellungen</h3>
   <div class="acc-settings-list">
-    <button class="acc-settings-item danger" data-acc="open-delete">Account löschen</button>
+    <button class="acc-settings-item danger" data-acc="open-delete">Konto löschen</button>
     <!-- künftige Einträge hier (z.B. Auswertung) -->
   </div>
   <div class="acc-actions"><button class="acc-btn ghost" data-acc="close">Schließen</button></div>
 </div></div>
 
 <div class="acc-overlay" id="acc-m-delete"><div class="acc-modal">
-  <h3>Account löschen</h3>
-  <p class="sub">Möchtest du deinen Account wirklich löschen?</p>
-  <div class="acc-warn-red">⚠️ Dein Account und dein gesamter gespeicherter Fortschritt werden <b>unwiderruflich gelöscht</b>. Lokales Üben bleibt weiter möglich.</div>
+  <h3>Konto löschen</h3>
+  <p class="sub">Möchtest du dein Konto wirklich löschen?</p>
+  <div class="acc-warn-red">⚠️ Dein Konto und dein gesamter gespeicherter Fortschritt werden <b>unwiderruflich gelöscht</b>. Lokales Üben bleibt weiter möglich.</div>
   <div class="acc-msg" id="acc-del-msg"></div>
   <div class="acc-actions">
     <button class="acc-btn ghost" data-acc="close">Abbrechen</button>
     <button class="acc-btn danger" data-acc="delete-confirm">Endgültig löschen</button>
+  </div>
+</div></div>
+
+<div class="acc-overlay" id="acc-m-confirm"><div class="acc-modal">
+  <h3 id="acc-confirm-title"></h3>
+  <p class="sub" id="acc-confirm-text" style="white-space:pre-line"></p>
+  <div class="acc-actions">
+    <button class="acc-btn ghost" data-acc="close">Abbrechen</button>
+    <button class="acc-btn" data-acc="confirm-ok" id="acc-confirm-ok">OK</button>
   </div>
 </div></div>
 
@@ -361,7 +370,18 @@
   }
 
   function _openModal(id) { _closeModals(); var m = _el(id); if (m) m.classList.add('active'); }
+  // Allgemeiner Bestätigungsdialog im selben Look (z. B. „Fortschritt zurücksetzen“ in den Trainern).
+  // Account.confirm({ title, text, ok, danger }) → Promise<boolean>; Abbrechen, Escape und Tipp auf den Hintergrund lösen false aus.
+  var _confirmResolve = null;
+  Account.confirm = function (o) {
+    o = o || {};
+    _el('acc-confirm-title').textContent = o.title || '';
+    _el('acc-confirm-text').textContent = o.text || '';
+    var ok = _el('acc-confirm-ok'); ok.textContent = o.ok || 'OK'; ok.className = 'acc-btn' + (o.danger ? ' danger' : '');
+    return new Promise(function (resolve) { _openModal('acc-m-confirm'); _confirmResolve = resolve; });
+  };
   function _closeModals() {
+    if (_confirmResolve) { var rz = _confirmResolve; _confirmResolve = null; rz(false); }
     var ov = document.querySelectorAll('.acc-overlay');
     for (var i = 0; i < ov.length; i++) ov[i].classList.remove('active');
     ['acc-reg-msg', 'acc-log-msg', 'acc-res-msg', 'acc-del-msg'].forEach(function (i) { var e = _el(i); if (e) e.textContent = ''; });
@@ -377,38 +397,52 @@
     b.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { b.textContent = 'kopiert'; }); };
   }
 
+  // Solange eine Anfrage läuft, schließt kein Weg das Fenster (Abbrechen, Escape, Hintergrund): Die Antwort auf „Registrieren“
+  // bringt den einmaligen Wiederherstellungs-Code – käme sie in ein geschlossenes Fenster, wäre das Konto angelegt und der Code weg.
+  var _busy = false;
   function _doRegister() {
+    if (_busy) return;
     var u = _el('acc-reg-user').value.trim(), p = _el('acc-reg-pw').value;
     _setMsg('acc-reg-msg', '…', true);
+    _busy = true;
     Account.register(u, p).then(function (r) {
+      _busy = false;
       if (r && r.ok) {
+        _openModal('acc-m-register');   // falls doch geschlossen: Fenster mit dem Code wieder zeigen
         _el('acc-reg-code').textContent = r.recovery_code;
         _wireCopy('acc-reg-copy', r.recovery_code);
         _show('acc-reg-form', false); _show('acc-reg-success', true);
         _renderBar();
       } else { _setMsg('acc-reg-msg', _errText(r), false); }
-    }).catch(function () { _setMsg('acc-reg-msg', 'Keine Verbindung zum Server.', false); });
+    }).catch(function () { _busy = false; _setMsg('acc-reg-msg', 'Keine Verbindung zum Server.', false); });
   }
 
   function _doLogin() {
+    if (_busy) return;
     var u = _el('acc-log-user').value.trim(), p = _el('acc-log-pw').value;
     _setMsg('acc-log-msg', '…', true);
+    _busy = true;
     Account.login(u, p).then(function (r) {
+      _busy = false;
       if (r && r.ok) { _closeModals(); _renderBar(); if (typeof Account.onSync === 'function') Account.onSync('login'); }
       else { _setMsg('acc-log-msg', _errText(r), false); }
-    }).catch(function () { _setMsg('acc-log-msg', 'Keine Verbindung zum Server.', false); });
+    }).catch(function () { _busy = false; _setMsg('acc-log-msg', 'Keine Verbindung zum Server.', false); });
   }
 
   function _doReset() {
+    if (_busy) return;
     var u = _el('acc-res-user').value.trim(), c = _el('acc-res-code').value.trim(), p = _el('acc-res-pw').value;
     _setMsg('acc-res-msg', '…', true);
+    _busy = true;
     Account.resetPassword(u, c, p).then(function (r) {
+      _busy = false;
       if (r && r.ok) {
+        _openModal('acc-m-reset');   // falls doch geschlossen: Fenster mit dem neuen Code wieder zeigen
         _el('acc-res-newcode').textContent = r.recovery_code;
         _wireCopy('acc-res-copy', r.recovery_code);
         _show('acc-res-form', false); _show('acc-res-success', true);
       } else { _setMsg('acc-res-msg', _errText(r), false); }
-    }).catch(function () { _setMsg('acc-res-msg', 'Keine Verbindung zum Server.', false); });
+    }).catch(function () { _busy = false; _setMsg('acc-res-msg', 'Keine Verbindung zum Server.', false); });
   }
 
   function _doLogout() {
@@ -416,11 +450,14 @@
   }
 
   function _doDelete() {
+    if (_busy) return;
     _setMsg('acc-del-msg', '…', true);
+    _busy = true;
     Account.deleteAccount().then(function (r) {
-      if (r && r.ok) { _closeModals(); _renderBar(); _toast('Account gelöscht.'); }
+      _busy = false;
+      if (r && r.ok) { _closeModals(); _renderBar(); _toast('Konto gelöscht.'); }
       else { _setMsg('acc-del-msg', _errText(r), false); }
-    }).catch(function () { _setMsg('acc-del-msg', 'Keine Verbindung zum Server.', false); });
+    }).catch(function () { _busy = false; _setMsg('acc-del-msg', 'Keine Verbindung zum Server.', false); });
   }
 
   var _saveState = null; // null = aus | 'saved' | 'saving' | 'unsaved' (Office-365-artig)
@@ -452,7 +489,7 @@
     var t = e.target && e.target.closest ? e.target.closest('[data-acc]') : null;
     if (!t) return;
     switch (t.getAttribute('data-acc')) {
-      case 'close': _closeModals(); break;
+      case 'close': if (!_busy) _closeModals(); break;
       case 'reg-submit': _doRegister(); break;
       case 'login-submit': _doLogin(); break;
       case 'reset-submit': _doReset(); break;
@@ -463,6 +500,7 @@
       case 'open-settings': _openModal('acc-m-settings'); break;
       case 'open-delete': _openModal('acc-m-delete'); break;
       case 'delete-confirm': _doDelete(); break;
+      case 'confirm-ok': { var r = _confirmResolve; _confirmResolve = null; _closeModals(); if (r) r(true); break; }
     }
   }
 
@@ -486,6 +524,21 @@
     var wrap = document.createElement('div'); wrap.innerHTML = HTML;
     while (wrap.firstChild) document.body.appendChild(wrap.firstChild);
     document.addEventListener('click', _onClick);
+    // Schließen wie auf den meisten Seiten: Escape und Tipp auf den dunklen Hintergrund (nur wenn Drücken und Loslassen
+    // beide auf dem Hintergrund liegen, damit eine Textauswahl im Fenster den Dialog nicht schließt).
+    // Ausnahme: Solange ein Wiederherstellungs-Code im Fenster steht, schließt nur „Fertig“ – der Code wird genau einmal
+    // gezeigt (Server speichert nur den Hash), ein versehentlicher Tipp daneben würde ihn unwiederbringlich verlieren.
+    // Ebenso gesperrt, solange eine Anfrage läuft (_busy).
+    function _codeShowing() {
+      var reg = _el('acc-reg-success'), res = _el('acc-res-success');
+      return _busy ||
+             (reg && reg.style.display !== 'none' && _el('acc-m-register').classList.contains('active')) ||
+             (res && res.style.display !== 'none' && _el('acc-m-reset').classList.contains('active'));
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.acc-overlay.active') && !_codeShowing()) _closeModals(); });
+    var _downOnOverlay = false;
+    document.addEventListener('mousedown', function (e) { _downOnOverlay = !!(e.target && e.target.classList && e.target.classList.contains('acc-overlay')); });
+    document.addEventListener('click', function (e) { if (_downOnOverlay && e.target && e.target.classList && e.target.classList.contains('acc-overlay') && !_codeShowing()) _closeModals(); _downOnOverlay = false; });
     _renderBar();
     // Aktivität verfolgen + jede Minute auf 60-Min-Inaktivität prüfen
     ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) {

@@ -6,6 +6,8 @@
     <title>Datenschutzerklärung – Musiktheorie-Trainer</title>
     <meta name="robots" content="noindex">
     <link rel="canonical" href="https://musiktheorie-trainer.de/datenschutz.html">
+    <!-- Konto-Links im Band: dieselbe Komponente wie auf Landing und Trainern (defer) -->
+    <script src="account.js" defer></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -14,15 +16,29 @@
             min-height: 100vh;
             color: #1e293b;
         }
+        /* Kopfband 1:1 wie Landing und Trainer (Maße, Schrift, „‹ Startseite“ links, Konto rechts), damit nichts springt */
         .site-header {
             background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
             color: white;
-            padding: 1.5rem;
+            padding: 1.6rem 1.5rem 1.4rem;
             text-align: center;
+            position: relative;
         }
-        .site-header h1 { font-size: 1.5rem; font-weight: 700; }
-        .site-header a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem; }
-        .site-header a:hover { color: white; }
+        .site-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; }
+        .site-header p { font-size: 1.05rem; opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 1.5; color: inherit; }
+        .band-links { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); width: min(100%, 900px); display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; font-size: 0.8rem; }
+        .band-links .st-home-link { color: #fff; opacity: 0.85; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+        .band-links .st-home-link:hover { color: #fff; opacity: 1; text-decoration: underline; }
+        .band-links .account-bar { gap: 0.7rem; }
+        .band-links .account-bar .acc-btn { background: none; color: #fff; opacity: 0.85; padding: 0; font-size: 0.8rem; font-weight: 500; border-radius: 0; }
+        .band-links .account-bar .acc-btn:hover { background: none; opacity: 1; text-decoration: underline; }
+        .band-links .account-bar .acc-who { font-size: 0.8rem; color: #fff; }
+        .band-links .account-bar .acc-who small { color: #cbd5e1; }
+        @media (max-width: 599px) {
+            .site-header { padding: 2.2rem 1rem 1.2rem; }
+            .site-header h1 { font-size: 1.5rem; }
+            .site-header p { font-size: 0.9rem; min-height: 3em; }
+        }
         .container {
             max-width: 700px;
             margin: 0 auto;
@@ -30,7 +46,8 @@
         }
         h2 { font-size: 1.2rem; color: #334155; margin: 1.5rem 0 0.5rem; }
         h2:first-of-type { margin-top: 0; }
-        p { font-size: 0.95rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem; }
+        main p { font-size: 0.95rem; color: #475569; line-height: 1.6; margin-bottom: 0.75rem; }
+        main a { color: #334155; }
         .site-footer {
             text-align: center;
             padding: 2rem 1.5rem;
@@ -43,8 +60,12 @@
 </head>
 <body>
     <header class="site-header">
-        <a href="index.html">← Zurück zur Startseite</a>
+        <div class="band-links">
+            <a href="index.html" class="st-home-link" title="Zur Startseite"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Startseite</a>
+            <div class="account-bar"></div>
+        </div>
         <h1>Datenschutzerklärung</h1>
+        <p>Musiktheorie-Trainer</p>
     </header>
     <main class="container">
         <h2>Verantwortlicher</h2>
@@ -58,36 +79,36 @@
 
         <h2>Allgemeines zur Datenverarbeitung</h2>
         <p>
-            Diese Website setzt keine Cookies und verlangt standardmäßig keine Anmeldung; die Musiktheorie-Trainer funktionieren vollständig im Browser der Nutzer. Zur Verbesserung des Angebots werden anonyme Nutzungsstatistiken erhoben (siehe Abschnitt „Anonyme Nutzungsstatistik"). Wer seinen Lernfortschritt geräteübergreifend speichern möchte, kann freiwillig einen Account anlegen (siehe Abschnitt „Optionaler Account").
+            Diese Website setzt keine Cookies und verlangt standardmäßig keine Anmeldung; die Musiktheorie-Trainer funktionieren vollständig im Browser der Nutzer. Zur Verbesserung des Angebots werden anonyme Nutzungsstatistiken erhoben (siehe Abschnitt „Anonyme Nutzungsstatistik"). Wer seinen Lernfortschritt geräteübergreifend speichern möchte, kann freiwillig ein Konto anlegen (siehe Abschnitt „Optionales Konto").
         </p>
 
         <h2>Lokale Speicherung (localStorage)</h2>
         <p>
-            Die Trainer speichern Lernfortschritte lokal im Browser des Nutzers (localStorage). Ohne Account werden diese Daten nicht an einen Server übertragen und verfallen automatisch nach 24 Stunden; sie können jederzeit über die Browsereinstellungen gelöscht werden. Wer einen Account nutzt, synchronisiert seinen Fortschritt zusätzlich mit dem Server (siehe Abschnitt „Optionaler Account").
+            Die Trainer speichern Lernfortschritte lokal im Browser des Nutzers (localStorage). Ohne Konto werden diese Daten nicht an einen Server übertragen und verfallen automatisch nach 24 Stunden; sie können jederzeit über die Browsereinstellungen gelöscht werden. Wer ein Konto nutzt, synchronisiert seinen Fortschritt zusätzlich mit dem Server (siehe Abschnitt „Optionales Konto").
         </p>
 
         <h2>Anonyme Nutzungsstatistik</h2>
         <p>
-            Zur Verbesserung der Trainer werden anonyme Nutzungsdaten erhoben: eine zufällige, nur für den einzelnen Besuch gültige Sitzungs-Kennung (kein geräte- oder besuchsübergreifendes Profil), der aufgerufene Trainer, eine grobe Gerätekategorie (Mobil/Tablet/Desktop), die Herkunft des Aufrufs (Referrer bzw. UTM-Parameter), Zeitstempel sowie Nutzungsereignisse (z. B. Seitenaufruf, Sitzungsdauer, Start und Abschluss von Übungen). Es werden weder Name, E-Mail noch IP-Adresse durch den Betreiber gespeichert; ein geräteübergreifendes Tracking findet nicht statt. Die Verarbeitung erfolgt über Google Apps Script, die Speicherung in Google Sheets (Google LLC, USA – Datenübermittlung in die USA). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der bedarfsgerechten Verbesserung des Angebots). Weitere Informationen finden Sie in der Datenschutzerklärung von Google unter <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color: #4f46e5;">policies.google.com/privacy</a>.
+            Zur Verbesserung der Trainer werden anonyme Nutzungsdaten erhoben: eine zufällige, nur für den einzelnen Besuch gültige Sitzungs-Kennung (kein geräte- oder besuchsübergreifendes Profil), der aufgerufene Trainer, eine grobe Gerätekategorie (Mobil/Tablet/Desktop), die Herkunft des Aufrufs (Referrer bzw. UTM-Parameter), Zeitstempel sowie Nutzungsereignisse (z. B. Seitenaufruf, Sitzungsdauer, Start und Abschluss von Übungen). Es werden weder Name, E-Mail noch IP-Adresse durch den Betreiber gespeichert; ein geräteübergreifendes Tracking findet nicht statt. Die Verarbeitung erfolgt über Google Apps Script, die Speicherung in Google Sheets (Google LLC, USA – Datenübermittlung in die USA). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der bedarfsgerechten Verbesserung des Angebots). Weitere Informationen finden Sie in der Datenschutzerklärung von Google unter <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>.
         </p>
 
-        <h2>Optionaler Account (Fortschritt speichern)</h2>
+        <h2>Optionales Konto (Fortschritt speichern)</h2>
         <p>
-            Nutzer können freiwillig einen Account anlegen, um ihren Lernfortschritt geräteübergreifend zu speichern. Gespeichert werden ein selbst gewählter Nutzername, das Passwort und ein Wiederherstellungs-Code – Passwort und Code ausschließlich als kryptografischer Hash, nicht im Klartext – sowie der Lernfortschritt. Eine E-Mail-Adresse oder ein echter Name sind nicht erforderlich (die Verwendung eines Fantasienamens wird empfohlen). Die Speicherung erfolgt über Google Apps Script in Google Sheets (Google LLC, USA – Datenübermittlung in die USA). Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch die freiwillige Anlage des Accounts). Der Account kann jederzeit selbst gelöscht werden; inaktive Accounts werden nach 180 Tagen automatisch entfernt.
+            Nutzer können freiwillig ein Konto anlegen, um ihren Lernfortschritt geräteübergreifend zu speichern. Gespeichert werden ein selbst gewählter Nutzername, das Passwort und ein Wiederherstellungs-Code – Passwort und Code ausschließlich als kryptografischer Hash, nicht im Klartext – sowie der Lernfortschritt. Eine E-Mail-Adresse oder ein echter Name sind nicht erforderlich (die Verwendung eines Fantasienamens wird empfohlen). Die Speicherung erfolgt über Google Apps Script in Google Sheets (Google LLC, USA – Datenübermittlung in die USA). Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch die freiwillige Anlage des Kontos). Das Konto kann jederzeit selbst gelöscht werden; inaktive Konten werden nach 180 Tagen automatisch entfernt.
         </p>
 
         <h2>Hosting</h2>
         <p>
-            Diese Website wird über Netlify, Inc. (San Francisco, USA) gehostet. Beim Abruf der Website werden technisch bedingt Serverprotokolle erstellt, die die IP-Adresse des anfragenden Geräts, den Zeitpunkt des Zugriffs und die abgerufene Seite enthalten können. Diese Daten werden von Netlify zur Sicherstellung des Betriebs verarbeitet und nicht an den Betreiber dieser Website weitergegeben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Bereitstellung der Website). Weitere Informationen finden Sie in der Datenschutzerklärung von Netlify unter <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener" style="color: #4f46e5;">netlify.com/privacy</a>.
+            Diese Website wird über Netlify, Inc. (San Francisco, USA) gehostet. Beim Abruf der Website werden technisch bedingt Serverprotokolle erstellt, die die IP-Adresse des anfragenden Geräts, den Zeitpunkt des Zugriffs und die abgerufene Seite enthalten können. Diese Daten werden von Netlify zur Sicherstellung des Betriebs verarbeitet und nicht an den Betreiber dieser Website weitergegeben. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Bereitstellung der Website). Weitere Informationen finden Sie in der Datenschutzerklärung von Netlify unter <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener">netlify.com/privacy</a>.
         </p>
 
         <h2>Ihre Rechte</h2>
         <p>
-            Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung Ihrer Daten sowie das Recht auf Beschwerde bei einer Aufsichtsbehörde. Einen freiwillig angelegten Account können Sie jederzeit selbst löschen; zudem werden inaktive Accounts nach 180 Tagen automatisch entfernt. Bei Fragen wenden Sie sich an die oben genannte E-Mail-Adresse.
+            Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung Ihrer Daten sowie das Recht auf Beschwerde bei einer Aufsichtsbehörde. Ein freiwillig angelegtes Konto können Sie jederzeit selbst löschen; zudem werden inaktive Konten nach 180 Tagen automatisch entfernt. Bei Fragen wenden Sie sich an die oben genannte E-Mail-Adresse.
         </p>
     </main>
     <footer class="site-footer">
-        <a href="index.html">Startseite</a> · <a href="impressum.html">Impressum</a>
+        <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a>
     </footer>
 </body>
 </html>

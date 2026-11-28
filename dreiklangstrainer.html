@@ -228,81 +228,100 @@
         .modal-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
             z-index: 200;
             justify-content: center;
             align-items: center;
+            padding: 1rem;
         }
 
         .modal-overlay.active {
             display: flex;
         }
 
+        /* Feedback-Fenster im Look der Konto-Dialoge (account.js: .acc-modal), Aktionsfarbe Slate */
         .modal {
-            background: white;
+            background: #fff;
             border-radius: 16px;
-            padding: 30px;
-            max-width: 500px;
-            width: 90%;
-            max-height: 80vh;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 420px;
+            max-height: 90vh;
             overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            color: #1e293b;
+            line-height: 1.5;
         }
 
         .modal h2 {
-            font-size: 1.5rem;
-            color: #0f172a;
-            margin-bottom: 15px;
+            font-size: 1.1rem;
+            color: #1e293b;
+            margin: 0 0 0.25rem;
         }
 
-        .modal p {
-            color: #4b5563;
-            margin-bottom: 10px;
-            line-height: 1.6;
+        .modal .modal-sub {
+            margin: 0 0 0.5rem;
+            color: #64748b;
+            font-size: 0.88rem;
         }
 
-        .modal .modal-section {
-            background: #f1f5f9;
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 12px;
-        }
-
-        .modal .modal-section h3 {
-            font-size: 1rem;
-            color: #0f172a;
-            margin-bottom: 8px;
-        }
-
-        .modal .modal-section ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        .modal .modal-section li {
-            padding: 3px 0;
-            color: #374151;
-            font-size: 0.9rem;
-        }
-
-        .modal button {
-            width: 100%;
-            padding: 12px;
-            background: #334155;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
+        .modal label {
+            display: block;
+            font-size: 0.82rem;
             font-weight: 600;
-            cursor: pointer;
-            margin-top: 10px;
+            margin: 0.75rem 0 0.25rem;
         }
 
-        .modal button:hover {
-            background: #1e293b;
+        .modal textarea,
+        .modal select {
+            width: 100%;
+            padding: 0.6rem 0.7rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font: inherit;
+            box-sizing: border-box;
+            background: #fff;
+            color: #1e293b;
+        }
+
+        .modal textarea { resize: vertical; min-height: 6.5em; }
+
+        .modal textarea:focus,
+        .modal select:focus {
+            outline: 2px solid #334155;
+            outline-offset: 1px;
+            border-color: transparent;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 1.25rem;
+        }
+
+        .modal-actions .modal-btn { flex: 1; }
+
+        .modal-btn {
+            font: inherit;
+            font-weight: 600;
+            border: none;
+            border-radius: 9px;
+            padding: 0.6rem 1.1rem;
+            cursor: pointer;
+            background: #334155;
+            color: #fff;
+        }
+
+        .modal-btn:hover { background: #1e293b; }
+        .modal-btn.ghost { background: #f1f5f9; color: #334155; }
+        .modal-btn.ghost:hover { background: #e2e8f0; }
+
+        .modal .modal-note {
+            margin: 0.85rem 0 0;
+            font-size: 0.78rem;
+            color: #64748b;
+            text-align: center;
         }
 
         /* Mobile Optimierungen - wie im Notentrainer */
@@ -1581,54 +1600,37 @@
         </div>
 
         <!-- Feedback Modal -->
-        <div class="modal-overlay" id="feedbackModal">
-            <div class="modal">
-                <h2>Feedback & Verbesserungsvorschläge</h2>
-                <p style="margin-bottom: 1rem; color: #4b5563;">
-                    Deine Meinung hilft mir, den Dreiklangstrainer zu verbessern!
-                </p>
-                
+        <div class="modal-overlay" id="feedbackModal" onclick="if (event.target === this) app.closeFeedback()">
+            <div class="modal" role="dialog" aria-labelledby="feedbackTitle">
+                <h2 id="feedbackTitle">Feedback</h2>
+                <p class="modal-sub">Etwas klemmt, etwas fehlt, etwas gefällt dir? Schreib es mir. Ich lese alles.</p>
+
                 <form id="feedbackForm">
-                    <div style="margin-bottom: 1rem;">
-                        <label style="display: block; font-weight: 500; margin-bottom: 0.5rem; color: #374151;">
-                            Was möchtest du mir mitteilen?
-                        </label>
-                        <textarea 
-                            id="feedbackText" 
-                            rows="6" 
-                            placeholder="z.B. Ich habe einen Fehler gefunden... / Ich wünsche mir... / Die App funktioniert super!"
-                            style="width: 100%; padding: 0.75rem; border: 2px solid #d1d5db; border-radius: 0.5rem; font-family: inherit; resize: vertical;"
-                            required
-                        ></textarea>
-                    </div>
-                    
-                    <div style="margin-bottom: 1rem;">
-                        <label style="display: block; font-weight: 500; margin-bottom: 0.5rem; color: #374151;">
-                            Kategorie (optional)
-                        </label>
-                        <select id="feedbackCategory" style="width: 100%; max-width: 400px; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 0.375rem;">
-                            <option value="">Bitte wählen...</option>
-                            <option value="bug">Fehler melden</option>
-                            <option value="feature">Feature-Wunsch</option>
-                            <option value="improvement">Verbesserungsvorschlag</option>
-                            <option value="praise">Lob</option>
-                            <option value="other">Sonstiges</option>
-                        </select>
-                    </div>
-                    
-                    <div style="display: flex; gap: 0.5rem;">
-                        <button type="submit" class="btn-primary" style="flex: 1;">
-                            Feedback senden
-                        </button>
-                        <button type="button" onclick="app.closeFeedback()" style="flex: 1; padding: 0.75rem; background: #e5e7eb; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 600;">
-                            Abbrechen
-                        </button>
+                    <label for="feedbackText">Deine Nachricht</label>
+                    <textarea
+                        id="feedbackText"
+                        rows="5"
+                        placeholder="Zum Beispiel: Bei einer Übung stimmt etwas nicht … / Ich wünsche mir … / Das hat mir geholfen: …"
+                        required
+                    ></textarea>
+
+                    <label for="feedbackCategory">Worum geht es? (freiwillig)</label>
+                    <select id="feedbackCategory">
+                        <option value="">Keine Angabe</option>
+                        <option value="bug">Etwas funktioniert nicht</option>
+                        <option value="feature">Ein Wunsch</option>
+                        <option value="improvement">Ein Verbesserungsvorschlag</option>
+                        <option value="praise">Lob</option>
+                        <option value="other">Etwas anderes</option>
+                    </select>
+
+                    <div class="modal-actions">
+                        <button type="button" class="modal-btn ghost" onclick="app.closeFeedback()">Abbrechen</button>
+                        <button type="submit" class="modal-btn">Senden</button>
                     </div>
                 </form>
-                
-                <p style="margin-top: 1rem; font-size: 0.75rem; color: #6b7280; text-align: center;">
-                    Dein Feedback wird per E-Mail an Sebastian Madyda gesendet.
-                </p>
+
+                <p class="modal-note">„Senden“ öffnet dein E-Mail-Programm mit der Nachricht an Sebastian Madyda.</p>
             </div>
         </div>
 
@@ -4639,7 +4641,8 @@
             },
 
             confirmReset() {
-                if (confirm('Fortschritt zurücksetzen?\n\nAlle gemeisterten Stufen werden gelöscht. Das ist z.B. nützlich, wenn ein neuer Schüler das Gerät nutzt.')) {
+                // Dialog im Look der Konto-Fenster (account.js); Rückfall: confirm(), falls account.js nicht geladen ist
+                const go = () => {
                     this.progress = this.createNewProgress();
                     this.saveProgress();
                     this.selectedNode = null;
@@ -4654,7 +4657,12 @@
                     }
 
                     this.updateAllProgress();
-                }
+                };
+                const text = (window.Account && Account.isLoggedIn())
+                    ? 'Du bist angemeldet: Dein Fortschritt im Dreiklangstrainer wird im Konto und auf diesem Gerät gelöscht.\nSoll jemand anderes an diesem Gerät üben, melde dich stattdessen ab.'
+                    : 'Dein Fortschritt im Dreiklangstrainer wird auf diesem Gerät gelöscht.\nDas ist sinnvoll, wenn danach jemand anderes an diesem Gerät übt.';
+                if (window.Account && Account.confirm) Account.confirm({ title: 'Fortschritt zurücksetzen', text, ok: 'Zurücksetzen', danger: true }).then(ok => { if (ok) go(); });
+                else if (confirm('Fortschritt zurücksetzen?\n\n' + text)) go();
             }
         };
 
@@ -10101,10 +10109,16 @@ Gerät:
             });
         });
     </script>
-    <footer class="site-footer" style="text-align:center; padding:1.5rem 1rem; color:#94a3b8; font-size:0.75rem; line-height:1.6;">
+    <footer class="site-footer" style="text-align:center; padding:2rem 1.5rem; color:#94a3b8; font-size:0.8rem; line-height:1.6;">
         <a onclick="app.showFeedback()" style="color:#64748b; text-decoration:none; cursor:pointer;">Feedback</a> · <a href="impressum.html" style="color:#64748b; text-decoration:none;">Impressum</a> · <a href="datenschutz.html" style="color:#64748b; text-decoration:none;">Datenschutz</a>
     </footer>
     <script>
+        // Feedback-Fenster: Escape schließt es (Tipp auf den Hintergrund: onclick am Overlay)
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const m = document.getElementById('feedbackModal');
+            if (m && m.classList.contains('active')) app.closeFeedback();
+        });
         // Account-Komponente: Speicher-Status-Icon aktivieren + nach Login Fortschritt neu laden
         // (account.js ist defer im Head → steht erst bei DOMContentLoaded bereit)
         document.addEventListener('DOMContentLoaded', () => {
