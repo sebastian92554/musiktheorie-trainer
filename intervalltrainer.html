@@ -5944,6 +5944,12 @@
                     const rightEl = document.getElementById('lkAugdimRight');
                     if (leftEl) leftEl.innerHTML = this.renderLernkarteStaff('übermäßig', 4, 120, 110);
                     if (rightEl) rightEl.innerHTML = this.renderLernkarteStaff('vermindert', 5, 120, 110);
+                } else if (key === 'int5_extended') {
+                    // 5c (28.11.2026): Kontrastpaar kleine/große Dezime von f' aus, Markup wie bei 4c
+                    const leftEl = document.getElementById('lkInt5ExtLeft');
+                    const rightEl = document.getElementById('lkInt5ExtRight');
+                    if (leftEl) leftEl.innerHTML = this.renderLernkarteStaff('klein', 10, 120, 110);
+                    if (rightEl) rightEl.innerHTML = this.renderLernkarteStaff('groß', 10, 120, 110);
                 }
                 // ---- INT1: Basis — 8 Grundintervalle + Tastatur-Abzählung ----
                 else if (key === 'basis') {
@@ -6711,17 +6717,24 @@
                     // Schritt 0 vor der ersten Aufgabe (statt Overlay) mit Kontrollfrage; abgenommener Text aus mock_it_lernkarte_schritt.html
                     step: true,
                     check: {
-                        q: "Kurz geprüft: Eine Oktave plus eine kleine Terz. Wie heißt das Intervall?",
-                        sub: "Das Prinzip steht oben, fett.",
-                        choices: [{ t: "kleine Dezime", ok: true }, { t: "große Dezime" }, { t: "kleine None" }, { t: "kleine Terz" }],
-                        ok: "Genau. Oktave + Terz = Dezime, und klein bleibt klein.",
-                        nope: "Oktave + Terz ergibt die Dezime (10). Die Feinbestimmung übernimmst du von der Terz."
+                        q: "Wie heißt dieses Intervall vollständig?",
+                        sub: "Erst das Rahmenintervall zählen, dann die Feinbestimmung am Teil über der Oktave ablesen.",
+                        visual() { return this.renderLernkarteStaff('klein', 10); },   // f' bis as'': kleine Dezime, zwei Noten im System wie in der Übung
+                        choices: [{ t: "kleine Dezime", ok: true }, { t: "große Dezime" }, { t: "kleine None" }, { t: "kleine Undezime" }],
+                        ok: "Genau. Zehn Stufen, und über der Oktave eine kleine Terz: kleine Dezime.",
+                        nope: "Zähle die Stufen vom unteren Ton an über die Oktave hinaus. Die Feinbestimmung liest du am Teil über der Oktave ab."
                     },
                     body: `<p><strong>Du kannst schon:</strong> Intervalle bis zur Oktave vollständig bestimmen.</p>
-                        <p><strong>Jetzt lernst du:</strong> Intervalle über der Oktave vollständig bestimmen, bis zur Tredezime. <strong>Die Feinbestimmung bleibt die des kleineren Intervalls:</strong> große None = Oktave + große Sekunde (12 + 2 = 14 Halbtonschritte), kleine Dezime = Oktave + kleine Terz (12 + 3 = 15).</p>
-                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den vollständigen Namen ein, z.&nbsp;B. „große None“ oder „g9“.</div>
+                        <p><strong>Jetzt lernst du:</strong> Intervalle über der Oktave vollständig bestimmen, bis zur Tredezime. Das Rahmenintervall zählst du weiter: Oktave 8, None 9, Dezime 10, Undezime 11, Duodezime 12, Tredezime 13. <strong>Die Feinbestimmung liest du am Teil über der Oktave ab:</strong> Eine kleine Dezime ist eine Oktave und darüber eine kleine Terz, eine große None eine Oktave und darüber eine große Sekunde. Halbtonschritte darfst du addieren (Oktave 12 + kleine Terz 3 = 15), Stufen nicht: Der Oktavton zählt nur einmal.</p>
+                        <div class="lk-contrast" id="lkVisualInt5Extended">
+                        <div><div class="lk-label">Oktave, darüber eine kleine Terz</div><div id="lkInt5ExtLeft"></div><div style="margin-top:6px;font-weight:700;color:#0f172a">→ k10 (kleine Dezime)</div></div>
+                        <div><div class="lk-label">Oktave, darüber eine große Terz</div><div id="lkInt5ExtRight"></div><div style="margin-top:6px;font-weight:700;color:#0f172a">→ g10 (große Dezime)</div></div>
+                        </div>
+                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Zähle das Rahmenintervall über die Oktave hinaus, lies die Feinbestimmung am Teil über der Oktave ab und tippe den vollständigen Namen ein, z.&nbsp;B. „große None“ oder „g9“.</div>
                         <div class="lk-tip lk-tip-ask">
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'int1_extended')"><summary>Unsicher beim Zählen über die Oktave hinaus?</summary><div class="lk-ask-a">Zähle bis zur Oktave und dann weiter: None 9, Dezime 10, Undezime 11, Duodezime 12, Tredezime 13. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('int1_extended', false); return false">Ausführlich nachlesen ›</a></div></details>
+                            <details class="lk-ask" ontoggle="app._askToggled(this, 'int4_grossklein')"><summary>Unsicher bei der Feinbestimmung?</summary><div class="lk-ask-a">Rein können nur Prime, Quarte, Quinte und Oktave sein, alle anderen sind groß oder klein. Groß hat einen Halbtonschritt mehr: kleine Terz 3, große Terz 4. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('int4_grossklein', false); return false">Ausführlich nachlesen ›</a></div></details>
+                            <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link')"><summary>Unsicher, ob Oktave plus Terz 10 oder 11 ist?</summary><div class="lk-ask-a">10. Der Oktavton zählt nur einmal: Er ist Stufe 8 und zugleich der Anfang der Terz darüber. Darum nicht 8 + 3 rechnen, sondern weiterzählen: 9, 10.</div></details>
                         </div>`
                 },
                 'int5_bothclefs': {
