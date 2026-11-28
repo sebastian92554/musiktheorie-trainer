@@ -6339,18 +6339,20 @@
                     // Schritt 0 vor der ersten Aufgabe (statt Overlay) mit Kontrollfrage; abgenommener Text aus mock_it_lernkarte_schritt.html
                     step: true,
                     check: {
-                        q: "Kurz geprüft: Eine Oktave plus eine Terz, wie heißt das Rahmenintervall?",
-                        sub: "Das Prinzip steht oben, fett.",
-                        choices: [{ t: "Dezime", ok: true }, { t: "None" }, { t: "Undezime" }, { t: "Septime" }],
-                        ok: "Genau. Von der Oktave (8) zwei Stufen weiter: 10, die Dezime.",
-                        nope: "Die Oktave ist Stufe 8. Zähle die Terz darüber weiter: 9, 10 …"
+                        q: "Wie heißt dieses Rahmenintervall?",
+                        sub: "Zähle vom unteren Ton an, er ist Stufe 1.",
+                        visual() { return this.renderLernkarteStaff('groß', 10); },   // zwei Noten im System wie in der Übung
+                        choices: [{ t: "Dezime", ok: true }, { t: "None" }, { t: "Undezime" }, { t: "Duodezime" }],
+                        ok: "Genau. Bis zur Oktave sind es 8 Stufen, dann 9 und 10: eine Dezime.",
+                        nope: "Zähle jede Stufe mit, auch den unteren Ton selbst: Die Oktave ist Stufe 8, danach geht es mit 9 weiter."
                     },
                     body: `<p><strong>Du kannst schon:</strong> Rahmenintervalle von der Prime bis zur Oktave bestimmen und ihren Namen selbst eintippen.</p>
-                        <p><strong>Jetzt lernst du:</strong> Intervalle über der Oktave bestimmen. Du zählst einfach weiter: None (9), Dezime (10), Undezime (11), Duodezime (12). <strong>Jedes davon ist eine Oktave plus ein bekanntes Intervall:</strong> None = Oktave + Sekunde, Dezime = Oktave + Terz, Undezime = Oktave + Quarte, Duodezime = Oktave + Quinte.</p>
+                        <p><strong>Jetzt lernst du:</strong> Intervalle über der Oktave bestimmen. <strong>Du zählst die Stufen einfach weiter: Die Oktave ist Stufe 8, danach kommen 9, 10, 11 und 12.</strong> None (9), Dezime (10), Undezime (11), Duodezime (12).</p>
                         <div class="lk-visual" id="lkVisualExtended"></div>
-                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Zähle die Stufen über die Oktave hinaus und tippe den Namen ein: None, Dezime, Undezime oder Duodezime.</div>
+                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Zähle vom unteren Ton an alle Stufen bis zum oberen Ton, auch über die Oktave hinaus, und tippe den Namen ein: None, Dezime, Undezime oder Duodezime.</div>
                         <div class="lk-tip lk-tip-ask">
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'int1_basis')"><summary>Unsicher beim Zählen über die Oktave hinaus?</summary><div class="lk-ask-a">Zähle bis zur Oktave und dann weiter: Von C bis zum übernächsten E sind es C, D, E, F, G, A, H, C, D, E, also 10 Stufen: eine Dezime. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('int1_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
+                            <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link')"><summary>Unsicher, ob Oktave plus Terz 10 oder 11 ist?</summary><div class="lk-ask-a">10. Der Oktavton zählt nur einmal: Er ist Stufe 8 und zugleich der Anfang der Terz darüber. Darum nicht 8 + 3 rechnen, sondern weiterzählen: 9, 10.</div></details>
                         </div>`
                 },
                 'nohelp': {
