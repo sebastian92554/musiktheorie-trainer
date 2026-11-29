@@ -626,7 +626,16 @@
         // Landing Page Tracking — Schema 3, einheitlich für page_view + landing_click.
         // Beide Events nutzen dieselbe sessionId, damit Klick-Funnel später nachvollziehbar.
         const _TRACK_URL = 'https://script.google.com/macros/s/AKfycbwE-fiSObVYJhCy4bzdXpDej3tXitdElyWNtY4cZAC78SubWjlK_YAIxeOFsbUalvaTpw/exec';
-        const _env = (function () { try { return localStorage.getItem('musik_tracking_env') === 'dev' ? 'dev' : 'prod'; } catch (e) { return 'prod'; } })();
+        // env wie in den Trainern: 'dev' per localStorage.musik_tracking_env oder automatisch auf localhost/file:/LAN.
+        // Bis 29.11.2026 kannte die Landing nur den Merker – Mocks unter localhost:8777 sendeten Landing-Events als prod.
+        const _env = (function () {
+            try {
+                if (localStorage.getItem('musik_tracking_env') === 'dev') return 'dev';
+                const h = location.hostname || '';
+                if (location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '' || /\.local$/.test(h) || /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2[0-9]|3[01])\./.test(h)) return 'dev';
+                return 'prod';
+            } catch (e) { return 'prod'; }
+        })();
         const _dev = window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1366 ? 'tablet' : 'desktop';
         const _referrer = new URLSearchParams(window.location.search).get('utm_source') || document.referrer || 'direct';
         const _sid = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
@@ -652,6 +661,8 @@
         function _trackLanding(eventType, trainer, payload) {
             // Automatisierte Browser (Monitor, Crawler, Prerender) zählen nicht – wie in den Trainern.
             if (navigator.webdriver || /HeadlessChrome|PhantomJS/.test(navigator.userAgent || '')) return;
+            // Lokal/Test sendet nicht (wie in den Trainern); Opt-in für Pipeline-Tests: localStorage.musik_tracking_send='1'.
+            if (_env === 'dev') { try { if (localStorage.getItem('musik_tracking_send') !== '1') return; } catch (e) { return; } }
             try {
                 navigator.sendBeacon(_TRACK_URL, JSON.stringify({
                     schema: 3, env: _env, eventType: eventType,

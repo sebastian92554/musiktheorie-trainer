@@ -264,8 +264,10 @@ function _features(sid, ev) {
   const qa = ev.filter(e => e.eventType === 'quiz_abandon');
   const cd = ev.filter(e => e.eventType === 'card_dismiss');
   const hasExplore = !!(types['node_select'] || types['card_view']); // Zukunft
+  const pv = ev.find(e => e.eventType === 'page_view');
   const s = {
     sid, trainer: ev[0].trainer, device: ev[0].device, referrer: ev[0].referrer,
+    browser: pv && pv.payload && pv.payload.browser ? String(pv.payload.browser) : '',   // seit 27.11.2026 „Browser/System“
     t0, tEnd, durRaw: tEnd - t0, durEng: tLastAct - t0,
     nHb: types['heartbeat'] || 0, nEvents: ev.length,
     hasQS: qsList.length > 0, hasQC: qc.length > 0,
@@ -301,6 +303,31 @@ function _features(sid, ev) {
 
 /** Burst-Heuristik → Klassenraum-Segment */
 function _segment(sessions) {
+  // 0) Automatisierte Aufrufe im Takt (19.–25.11.2026: alle ~30 Min ein einzelner page_view auf den NT, 324 Zeilen, Gerät
+  //    „tablet“, nie ein zweites Event). Einzel-page_view-Sessions (phantom_preview) desselben Trainers und Geräts, die
+  //    in Ketten mit 25–40 Min Abstand eintreffen (mindestens MONITOR_MIN Glieder; echte Besuche dazwischen stören die
+  //    Kette nicht), bekommen das Segment 'monitor' und zählen in keinem Abschnitt. Seit 27.11.2026 senden Browser mit
+  //    webdriver-Flag ohnehin nichts mehr; dieser Filter fängt Takt-Aufrufer, die einen normalen Browser steuern.
+  const MON_MIN_GAP = 25 * 60000, MON_MAX_GAP = 40 * 60000, MONITOR_MIN = 4;
+  const ph = {};
+  sessions.filter(s => s.cat === 'phantom_preview').forEach(s => {
+    const k = s.trainer + '|' + s.device;
+    (ph[k] = ph[k] || []).push(s);
+  });
+  for (const k in ph) {
+    const list = ph[k].sort((a, b) => a.t0 - b.t0);
+    const chains = [];
+    list.forEach(s => {
+      let best = null;
+      chains.forEach(c => {
+        const gap = s.t0 - c[c.length - 1].t0;
+        if (gap >= MON_MIN_GAP && gap <= MON_MAX_GAP && (!best || gap < s.t0 - best[best.length - 1].t0)) best = c;
+      });
+      if (best) best.push(s); else chains.push([s]);
+    });
+    chains.forEach(c => { if (c.length >= MONITOR_MIN) c.forEach(s => { s.segment = 'monitor'; }); });
+  }
+
   // 1) Ground Truth: explizite Schulsession-Marker überstimmen die Burst-Heuristik.
   //    Alle prod-Sessions in einem [start, end]-Fenster sind klassenraum.
   //    Test-Marker (Klassen-Präfix „test") werden ausgeschlossen.
@@ -308,6 +335,7 @@ function _segment(sessions) {
     !String(w.klass || '').toLowerCase().startsWith('test') && w.end);
   if (windows.length) {
     sessions.forEach(s => {
+      if (s.segment === 'monitor') return;
       for (const w of windows) {
         if (s.t0 >= w.start && s.t0 <= w.end) {
           s.segment = 'klassenraum';
@@ -321,11 +349,11 @@ function _segment(sessions) {
   //    Aktivitäts-Kriterium BURST_ACTIVE_SHARE filtert Bot-Schwärme/
   //    Empfehlungs-Bursts/Trainer↔Landing-Loops aus.
   const byTrainer = {};
-  sessions.forEach(s => (byTrainer[s.trainer] = byTrainer[s.trainer] || []).push(s));
+  sessions.forEach(s => { if (s.segment !== 'monitor') (byTrainer[s.trainer] = byTrainer[s.trainer] || []).push(s); });
   for (const t in byTrainer) {
     const list = byTrainer[t].sort((a, b) => a.t0 - b.t0);
     list.forEach(s => {
-      if (s.segment === 'klassenraum') return; // schon durch Marker gesetzt
+      if (s.segment !== 'organik') return; // schon durch Marker gesetzt (oder Takt-Aufrufer)
       const cluster = list.filter(o => Math.abs(o.t0 - s.t0) <= CFG.BURST_WINDOW_MS);
       if (cluster.length >= CFG.BURST_MIN) {
         const tab = cluster.filter(o => o.device === 'tablet').length / cluster.length;
@@ -387,6 +415,7 @@ function runAnalyse() {
 
   const org = sessions.filter(s => s.segment === 'organik');
   const kla = sessions.filter(s => s.segment === 'klassenraum');
+  const mon = sessions.filter(s => s.segment === 'monitor');
   const catCount = (arr, c) => arr.filter(s => s.cat === c).length;
   const CATS = ['abgeschlossen', 'abgebrochen_aktiv', 'abgebrochen_unterbrochen',
     'phantom_preview', 'sofort_absprung', 'idle_offen', 'erkundet_ohne_quiz'];
@@ -396,6 +425,7 @@ function runAnalyse() {
   push('Sessions gesamt (gefiltert)', sessions.length);
   push('  davon organik', org.length);
   push('  davon klassenraum', kla.length);
+  push('  davon monitor (Takt-Aufrufer, zählen nirgends)', mon.length);
   push('');
 
   push('— SESSION-KLASSIFIKATION (organik) —');
@@ -724,6 +754,38 @@ function runAnalyse() {
   if (!anyVs) push('  (noch keine view_switch — Reiter noch nicht im Einsatz)');
   push('');
   push('  Lesehilfe', 'Wenige Wechsel = der Reiter wird übersehen (dann Blase am Reiter erwägen); Wechsel ohne Start = Stufen werden nur zur Orientierung gelesen');
+  push('');
+
+  // KONTO (seit 29.11.2026): account.js sendet 'account' mit payload.act (register/login/logout/newcode/delete) über den
+  // Tracker der Seite (Trainer: tracker._send mit derselben sessionId wie die Konto-Blase, Landing: _trackLanding).
+  // Frage: Führt die Konto-Blase nach der ersten bestandenen Übung zu Registrierungen, und wo werden Konten genutzt?
+  push('— KONTO (account, alle Segmente) —');
+  const accB = {};   // trainer → {act: n}
+  const ACC_ACTS = ['register', 'login', 'logout', 'newcode', 'delete'];
+  let kontoShown = 0, kontoThenReg = 0, regTotal = 0;
+  const regByDev = {};
+  sessions.forEach(s => {
+    const ev = s.evAll || [];
+    let bubbleAt = null;
+    ev.forEach(e => {
+      const p = e.payload || {};
+      if (e.eventType === 'coach' && p.key === 'konto' && p.phase === 'shown') { if (bubbleAt === null) { bubbleAt = e.ts; kontoShown++; } }
+      else if (e.eventType === 'account') {
+        const act = String(p.act || '?'), tr = e.trainer || s.trainer || '?';
+        const a = accB[tr] = accB[tr] || {};
+        a[act] = (a[act] || 0) + 1;
+        if (act === 'register') { regTotal++; regByDev[s.device || '?'] = (regByDev[s.device || '?'] || 0) + 1; }
+      }
+    });
+    if (bubbleAt !== null && ev.some(e => e.eventType === 'account' && (e.payload || {}).act === 'register' && e.ts >= bubbleAt)) kontoThenReg++;
+  });
+  const accTr = Object.keys(accB).sort();
+  if (!accTr.length) push('  (noch keine account-Events — Konto-Tracking seit 29.11.2026)');
+  accTr.forEach(tr => { const a = accB[tr]; push('  ' + tr, ACC_ACTS.filter(k => a[k]).map(k => k + ' ' + a[k]).join(' · ')); });
+  push('  Registrierungen gesamt', regTotal + (regTotal ? ' (' + Object.keys(regByDev).sort().map(d => d + ' ' + regByDev[d]).join(', ') + ')' : ''));
+  push('  Konto-Blase gezeigt → Registrierung im selben Aufruf', kontoShown ? kontoThenReg + ' von ' + kontoShown + ' (' + _pct(kontoThenReg, kontoShown) + '%)' : 'k.A. (keine Blase gezeigt)');
+  push('');
+  push('  Lesehilfe', 'Registrierung ohne vorherige Blase = anderer Anlass (Band-Link, Lehrkraft). Logins je Trainer zeigen, wo Konten wirklich genutzt werden; auf der Landing heißt der Trainer „Landing“.');
   push('');
 
   // LERNKARTEN-DIAGNOSE — „kurz gesehen" × Quiz-Erfolg (Hypothesen-Trennung)
@@ -1238,6 +1300,33 @@ function runAnalyse() {
   push('');
 
   // Validitäts-Checks (§5)
+  // BROWSER UND AUTOMATISIERTE AUFRUFE: seit 27.11.2026 trägt page_view payload.browser die Familie „Browser/System“
+  // (kein Fingerprint); Segment 'monitor' = Einzel-page_view-Ketten im 25–40-Minuten-Takt (siehe _segment, Schritt 0).
+  push('— BROWSER UND AUTOMATISIERTE AUFRUFE (page_view.browser, Takt-Filter) —');
+  const brB = {};
+  sessions.forEach(s => {
+    if (s.segment === 'monitor') return;
+    const b = s.browser || '(ohne Angabe, vor 27.11.2026)';
+    const x = brB[b] = brB[b] || { n: 0, qs: 0, ph: 0 };
+    x.n++; if (s.hasQS) x.qs++; if (s.cat === 'phantom_preview') x.ph++;
+  });
+  Object.keys(brB).sort((a, b) => brB[b].n - brB[a].n).forEach(b => {
+    const x = brB[b];
+    push('  ' + b, x.n + ' Aufrufe · Übung gestartet ' + _pct(x.qs, x.n) + '% · nur page_view ' + _pct(x.ph, x.n) + '%');
+  });
+  if (mon.length) {
+    const monK = {};
+    mon.forEach(s => {
+      const k = (s.trainer || '?') + ' · ' + (s.device || '?') + (s.browser ? ' · ' + s.browser : '');
+      const m = monK[k] = monK[k] || { n: 0, t0: s.t0, t1: s.t0 };
+      m.n++; m.t0 = Math.min(m.t0, s.t0); m.t1 = Math.max(m.t1, s.t0);
+    });
+    Object.keys(monK).sort().forEach(k => push('  Takt-Aufrufer ' + k, monK[k].n + ' Aufrufe, ' + _ymd(monK[k].t0) + ' bis ' + _ymd(monK[k].t1) + ' (herausgefiltert)'));
+  } else push('  Takt-Aufrufer', 'keine');
+  push('');
+  push('  Lesehilfe', 'Eine Familie mit vielen Aufrufen und 0 % Übungsstarts ist ein Automat (Monitor, Crawler, Vorschau), kein Gerät. Takt-Aufrufer zählen in keinem anderen Abschnitt und nicht in Daily_Aggregates.');
+  push('');
+
   push('— VALIDITÄT —');
   const nPV = sessions.length;
   const nQS = sessions.filter(s => s.hasQS).length;
@@ -1275,7 +1364,7 @@ function runAnalyse() {
   // Heute + gestern bleiben fluide (werden bei jedem Lauf überschrieben),
   // alles davor wird einmalig geschrieben und nie wieder angefasst.
   // Voraussetzung für den Heartbeat-Cleanup-Trigger (nach >30 Tagen).
-  _runDailyAggregates(sessions);
+  _runDailyAggregates(sessions.filter(s => s.segment !== 'monitor'));
 }
 
 /** GF_Analyse: Schwäche-Matrix, Schwierigkeitsprofil, Muster, Korrelation,

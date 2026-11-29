@@ -44,7 +44,9 @@ const EVENTS_TYPES = ['page_view', 'quiz_start', 'quiz_complete', 'heartbeat',
   'help_open', 'wq_error',
   // seit 18./19.11.2026: Wegweiser (Ankunft über ?knoten=), Blasen für Erstbesucher, Reiter „Trainer/Themen | Stufen“.
   // Typen, die hier fehlen, fallen in den Alt-Pfad und werden stillschweigend verworfen – darum immer hier eintragen.
-  'arrive', 'coach', 'view_switch'];
+  'arrive', 'coach', 'view_switch',
+  // seit 29.11.2026: Konto-Ereignisse aus account.js (payload.act: register/login/logout/newcode/delete, nie der Nutzername).
+  'account'];
 const EVENTS_HEADERS = ['ts', 'schema', 'env', 'eventType', 'trainer',
   'device', 'referrer', 'sessionId', 'payload'];
 

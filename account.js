@@ -434,6 +434,15 @@
   // Solange eine Anfrage läuft, schließt kein Weg das Fenster (Abbrechen, Escape, Hintergrund): Die Antwort auf „Registrieren“
   // bringt den einmaligen Wiederherstellungs-Code – käme sie in ein geschlossenes Fenster, wäre das Konto angelegt und der Code weg.
   var _busy = false;
+  // Konto-Ereignis ins Tracking (seit 29.11.2026; Event 'account', payload.act, nie der Nutzername): über den Tracker der
+  // Seite – Trainer: `tracker._send` (dieselbe sessionId wie die Konto-Blase, so ist „Blase → Registrierung“ zählbar),
+  // Landing: `_trackLanding`. Beide sind top-level im Seitenskript deklariert, darum typeof statt window.*.
+  function _track(act) {
+    try {
+      if (typeof tracker !== 'undefined' && tracker && typeof tracker._send === 'function' && tracker.sessionId) tracker._send('account', { act: act });
+      else if (typeof _trackLanding === 'function') _trackLanding('account', 'Landing', { act: act });
+    } catch (e) {}
+  }
   function _doRegister() {
     if (_busy) return;
     var u = _el('acc-reg-user').value.trim(), p = _el('acc-reg-pw').value;
@@ -447,6 +456,7 @@
         _wireCopy('acc-reg-copy', r.recovery_code);
         _show('acc-reg-form', false); _show('acc-reg-success', true);
         _renderBar();
+        _track('register');
       } else { _setMsg('acc-reg-msg', _errText(r), false); }
     }).catch(function () { _busy = false; _setMsg('acc-reg-msg', 'Keine Verbindung zum Server.', false); });
   }
@@ -458,7 +468,7 @@
     _busy = true;
     Account.login(u, p).then(function (r) {
       _busy = false;
-      if (r && r.ok) { _closeModals(); _renderBar(); if (typeof Account.onSync === 'function') Account.onSync('login'); }
+      if (r && r.ok) { _closeModals(); _renderBar(); _track('login'); if (typeof Account.onSync === 'function') Account.onSync('login'); }
       else { _setMsg('acc-log-msg', _errText(r), false); }
     }).catch(function () { _busy = false; _setMsg('acc-log-msg', 'Keine Verbindung zum Server.', false); });
   }
@@ -480,7 +490,7 @@
   }
 
   function _doLogout() {
-    Account.logout().then(function () { _renderBar(); _toast('Abgemeldet.'); if (typeof Account.onSync === 'function') Account.onSync('logout'); });
+    Account.logout().then(function () { _renderBar(); _toast('Abgemeldet.'); _track('logout'); if (typeof Account.onSync === 'function') Account.onSync('logout'); });
   }
 
   function _doDelete() {
@@ -489,7 +499,7 @@
     _busy = true;
     Account.deleteAccount().then(function (r) {
       _busy = false;
-      if (r && r.ok) { _closeModals(); _renderBar(); _toast('Konto gelöscht.'); }
+      if (r && r.ok) { _closeModals(); _renderBar(); _toast('Konto gelöscht.'); _track('delete'); }
       else { _setMsg('acc-del-msg', _errText(r), false); }
     }).catch(function () { _busy = false; _setMsg('acc-del-msg', 'Keine Verbindung zum Server.', false); });
   }
@@ -507,6 +517,7 @@
         _el('acc-nc-code').textContent = r.recovery_code;
         _wireCopy('acc-nc-copy', r.recovery_code);
         _show('acc-nc-form', false); _show('acc-nc-success', true);
+        _track('newcode');
       } else { _setMsg('acc-nc-msg', _errText(r), false); }
     }).catch(function () { _busy = false; _setMsg('acc-nc-msg', 'Keine Verbindung zum Server.', false); });
   }
