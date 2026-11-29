@@ -308,7 +308,9 @@ function _segment(sessions) {
   //    in Ketten mit 25–40 Min Abstand eintreffen (mindestens MONITOR_MIN Glieder; echte Besuche dazwischen stören die
   //    Kette nicht), bekommen das Segment 'monitor' und zählen in keinem Abschnitt. Seit 27.11.2026 senden Browser mit
   //    webdriver-Flag ohnehin nichts mehr; dieser Filter fängt Takt-Aufrufer, die einen normalen Browser steuern.
-  const MON_MIN_GAP = 25 * 60000, MON_MAX_GAP = 40 * 60000, MONITOR_MIN = 4;
+  // Takt in Minuten (ein Tick, ein ausgelassener Tick); Mindestlänge 8 = vier Stunden, damit dichte Tablet-Klassen keine
+  // Zufallsketten bilden (geprüft 29.11.2026 gegen die echten NT-Tablet-Events: Bot-Abstände 25–40 Min, Kerne 28–35).
+  const MON_GAPS = [[25, 40], [50, 80]], MONITOR_MIN = 8;
   const ph = {};
   sessions.filter(s => s.cat === 'phantom_preview').forEach(s => {
     const k = s.trainer + '|' + s.device;
@@ -318,10 +320,10 @@ function _segment(sessions) {
     const list = ph[k].sort((a, b) => a.t0 - b.t0);
     const chains = [];
     list.forEach(s => {
-      let best = null;
+      let best = null, bestD = Infinity;
       chains.forEach(c => {
-        const gap = s.t0 - c[c.length - 1].t0;
-        if (gap >= MON_MIN_GAP && gap <= MON_MAX_GAP && (!best || gap < s.t0 - best[best.length - 1].t0)) best = c;
+        const gap = (s.t0 - c[c.length - 1].t0) / 60000;
+        if (MON_GAPS.some(g => gap >= g[0] && gap <= g[1])) { const d = Math.min(Math.abs(gap - 31), Math.abs(gap - 62)); if (d < bestD) { bestD = d; best = c; } }
       });
       if (best) best.push(s); else chains.push([s]);
     });
