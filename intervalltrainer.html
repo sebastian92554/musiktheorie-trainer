@@ -2008,7 +2008,7 @@
             rahmen: ['rahmen', 'oktave'], ht: ['ht', 'tasten', 'vz', 'wissen', 'kompl'], fein: ['fein', 'vz', 'wissen'],
             ton: ['tasten', 'lesen'], lage: ['lage']
         };
-        const PART = { kompl: 'die Halbtonschrittanzahl des Komplementärintervalls', rahmen: 'das Rahmenintervall', ht: 'die Zahl der Halbtonschritte', fein: 'die Feinbestimmung', ton: 'die Töne', lage: 'die Lage' };
+        const PART = { kompl: 'die Halbtonschrittanzahl des Komplementärintervalls', rahmen: 'das Rahmenintervall', schreib: 'die Schreibweise', ht: 'die Zahl der Halbtonschritte', fein: 'die Feinbestimmung', ton: 'die Töne', lage: 'die Lage' };
 
         function ctx() {
             const lvl = quickStart.currentLevel;
@@ -2231,7 +2231,11 @@
                 const dd = document.getElementById('intervalDropdown');
                 const raw = dd ? NAMES[parseInt(dd.value)] : (document.getElementById('intervalInput') || {}).value;
                 if (!raw) return null;
-                return { ...base, ...info, kind: 'rahmen', user: raw, verb: dd ? 'gewählt' : 'eingegeben' };
+                // Schreibfehler: Freitext, kein Name erkannt (Varianten wie im Trainer), aber nahe an einem Intervallnamen
+                const low = String(raw).toLowerCase();
+                const known = Object.values(app.intervalNames || {}).flat().some(v => isNaN(v) && low.includes(v));
+                const spell = !dd && !known && app._nearIntervalName(raw);
+                return { ...base, ...info, kind: spell ? 'schreib' : 'rahmen', user: raw, spell, verb: dd ? 'gewählt' : 'eingegeben' };
             }
             // Präzise: Rahmenintervall und Feinbestimmung aus der Eingabe lesen
             const raw = ((document.getElementById('intervalInput') || {}).value || '').trim();
@@ -2269,6 +2273,8 @@
                             : 'Beide Male stimmte das Rahmenintervall nicht.';
                     }
                     return 'Beide Male stimmte das Rahmenintervall nicht.';
+                // Schreibfehler (Sebo 8.12.2026): nicht das Abzählen war das Problem, sondern die Schreibweise
+                case 'schreib': return `Beide Male lag es nicht am Abzählen, sondern an der Schreibweise: ${[...new Set(two.map(x => nm(x.user)))].join(' und ')} gibt es so nicht.`;
                 case 'fein': {
                     if (c.mode === 'bilden_tast' || c.mode === 'bilden_staff') {
                         const iv = a.interval.split(' ');
@@ -2322,6 +2328,10 @@
                 return out;
             }
             keys.forEach(k => {
+                if (k === 'schreib') {
+                    if (c.opts.includes('extended') || c.opts.includes('erweitert')) add('Unsicher beim Schreiben der großen Intervalle?', 'So schreibt man sie: None (9), Dezime (10), Undezime (11), Duodezime (12).', 'int1_extended');
+                    else add('Unsicher beim Schreiben der Intervallnamen?', 'So schreibt man sie: Prime, Sekunde, Terz, Quarte, Quinte, Sexte, Septime, Oktave.', 'int1_basis');
+                }
                 if (k === 'rahmen' || k === 'lesen' || k === 'oktave') {
                     // Fürs Rahmenintervall zählt nur das Abzählen von Linien und Zwischenräumen, nicht der Notenname.
                     // Beispiel nie mit dem gesuchten Rahmenintervall.
@@ -2332,7 +2342,7 @@
                     if (c.opts.includes('extended') || c.opts.includes('erweitert') || k === 'oktave') add('Unsicher beim Zählen über die Oktave?', 'Zähle einfach weiter: Von C bis zum übernächsten E sind es zehn Stufen, eine Dezime.', 'int1_extended');
                     // Freitext (1b/1c): Schreibweise als Hilfe, hier darf sie stehen (Sebo 8.12.2026) – die Rückmeldung nennt sie nicht
                     if (c.opts.includes('nohelp')) {
-                        if (c.opts.includes('extended') || c.opts.includes('erweitert')) add('Unsicher beim Schreiben der großen Intervalle?', 'So schreibt man sie: None (9), Dezime (10), Undezime (11), Duodezime (12). Alle enden auf „-ime“, nur die None nicht.', 'int1_extended');
+                        if (c.opts.includes('extended') || c.opts.includes('erweitert')) add('Unsicher beim Schreiben der großen Intervalle?', 'So schreibt man sie: None (9), Dezime (10), Undezime (11), Duodezime (12).', 'int1_extended');
                         else add('Unsicher beim Schreiben der Intervallnamen?', 'So schreibt man sie: Prime, Sekunde, Terz, Quarte, Quinte, Sexte, Septime, Oktave.', 'int1_basis');
                     }
                     if (anyAcc && c.mode !== 'bilden_tast' && c.mode !== 'bilden_staff') add('Ändert ein Vorzeichen das Rahmenintervall?', 'Nein. Das Rahmenintervall hängt nur an den Stammtönen: F–C und F–Cis sind beide Quinten.');
@@ -2500,8 +2510,9 @@
                 lage: 'An der Lage', fein: 'An der Feinbestimmung', wissen: 'An der Halbtonschrittzahl der Intervalle',
                 kompl: 'Am Bilden des Komplementärintervalls' };
             let rel = '';
-            if (X[choice]) {
-                const hits = two.filter(x => fitsK(x.kind, choice)).length;
+            // Schreibfehler zählen nicht als Treffer der Vermutung; waren es beide, sagt der Vergleich alles
+            if (X[choice] && !two.every(x => x.spell)) {
+                const hits = two.filter(x => !x.spell && fitsK(x.kind, choice)).length;
                 const why = choice !== 'vz' || c.mode === 'bilden_staff' ? ''
                     : noAccIn(two) ? 'Die Töne haben keine Vorzeichen.' : kinds.every(k => k === 'rahmen') ? 'Vorzeichen ändern am Rahmenintervall nichts.' : '';
                 // Halbtonschritte: Zählen, Tastensuche und Vorzeichen lassen sich nicht trennen → nur „kann“
@@ -2603,7 +2614,7 @@
         // was zusätzlich stimmte, bleibt stehen.
         function endConclusion(kinds, by, c, total, said) {
             const P = { rahmen: 'das Rahmenintervall', fein: 'die Feinbestimmung', ht: 'die Zahl der Halbtonschritte',
-                kompl: 'die Halbtonschrittanzahl des Komplementärintervalls', ton: 'ein Ton', lage: 'die Lage' };
+                kompl: 'die Halbtonschrittanzahl des Komplementärintervalls', ton: 'ein Ton', lage: 'die Lage', schreib: 'die Schreibweise' };
             const times = n => (['', 'einmal', 'zweimal', 'dreimal', 'viermal', 'fünfmal', 'sechsmal', 'siebenmal', 'achtmal', 'neunmal', 'zehnmal'][n]) || n + '-mal';
             const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
             const top = kinds[0], n = by[top].length, all = n === total && total > 1 ? 'bei allen Fehlern' : 'bei deinem Fehler';
@@ -2622,6 +2633,8 @@
                     : `${cap(eq.map(k => P[k]).join(' und '))} stimmten je ${times(n)} nicht${lessTxt}.`;
             }
             s = s.replace(/\s{2,}/g, ' ');
+            // Schreibfehler (Freitext): die eigenen Wörter nennen
+            if (by.schreib) s += ` ${[...new Set(by.schreib.map(x => `„${x.user}“`))].slice(0, 3).join(', ')} gibt es so nicht.`;
             // Lage: eigene Schreibweise entschlüsseln (wie im Feld), ohne die richtige Lage zu nennen
             if (by.lage) {
                 const OCTW = ['Kontra-Oktave', 'großen Oktave', 'kleinen Oktave', 'eingestrichenen Oktave', 'zweigestrichenen Oktave', 'dreigestrichenen Oktave'];
@@ -2657,7 +2670,7 @@
             const it = items.slice().sort((a, b) => ORD.indexOf(a[0]) - ORD.indexOf(b[0]))[0];
             if (it) return `Übe erst noch einmal ${PR[it[0]]}, bevor du diese Übung wiederholst. Dafür gibt es unten den Knopf „${it[3]}“.`;
             const P = { rahmen: 'das Rahmenintervall', ht: 'die Halbtonschritte', fein: 'die Feinbestimmung',
-                kompl: 'das Komplementärintervall', ton: 'die Töne auf der Tastatur', lage: 'die Lage' };
+                kompl: 'das Komplementärintervall', ton: 'die Töne auf der Tastatur', lage: 'die Lage', schreib: 'die Schreibweise' };
             if (by[kinds[0]].length >= 2) return `Lies die Erklärung noch einmal, bevor du die Übung wiederholst, und achte dabei besonders auf ${P[kinds[0]]}.`;
             return 'Lies die Erklärung noch einmal und prüf jede Antwort, bevor du sie abschickst.';
         }
@@ -6373,7 +6386,7 @@
                         <div class="lk-tip lk-tip-ask">
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'int1_basis')"><summary>Unsicher beim Zählen über die Oktave hinaus?</summary><div class="lk-ask-a">Zähle bis zur Oktave und dann weiter: Von C bis zum übernächsten E sind es C, D, E, F, G, A, H, C, D, E, also 10 Stufen: eine Dezime. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('int1_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link')"><summary>Unsicher, ob Oktave plus Terz 10 oder 11 ist?</summary><div class="lk-ask-a">10. Der Oktavton zählt nur einmal: Er ist Stufe 8 und zugleich der Anfang der Terz darüber. Darum nicht 8 + 3 rechnen, sondern weiterzählen: 9, 10.</div></details>
-                            <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link_2')"><summary>Unsicher beim Schreiben der großen Intervalle?</summary><div class="lk-ask-a">So schreibt man sie: None (9), Dezime (10), Undezime (11), Duodezime (12). Alle enden auf „-ime“, nur die None nicht.</div></details>
+                            <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link_2')"><summary>Unsicher beim Schreiben der großen Intervalle?</summary><div class="lk-ask-a">So schreibt man sie: None (9), Dezime (10), Undezime (11), Duodezime (12).</div></details>
                         </div>`
                 },
                 'nohelp': {
