@@ -763,7 +763,7 @@ function runAnalyse() {
   // Frage: Führt die Konto-Blase nach der ersten bestandenen Übung zu Registrierungen, und wo werden Konten genutzt?
   push('— KONTO (account, alle Segmente) —');
   const accB = {};   // trainer → {act: n}
-  const ACC_ACTS = ['register', 'login', 'logout', 'newcode', 'delete'];
+  const ACC_ACTS = ['reg_open', 'reg_cancel', 'register', 'login', 'logout', 'newcode', 'delete'];   // reg_open/reg_cancel seit 8.12.2026
   let kontoShown = 0, kontoThenReg = 0, regTotal = 0;
   const regByDev = {};
   sessions.forEach(s => {
@@ -785,6 +785,10 @@ function runAnalyse() {
   if (!accTr.length) push('  (noch keine account-Events — Konto-Tracking seit 29.11.2026)');
   accTr.forEach(tr => { const a = accB[tr]; push('  ' + tr, ACC_ACTS.filter(k => a[k]).map(k => k + ' ' + a[k]).join(' · ')); });
   push('  Registrierungen gesamt', regTotal + (regTotal ? ' (' + Object.keys(regByDev).sort().map(d => d + ' ' + regByDev[d]).join(', ') + ')' : ''));
+  // Seit 8.12.2026: Registrierfenster geöffnet (reg_open) und ohne Registrierung geschlossen (reg_cancel) – trennt
+  // „tippt niemand auf Registrieren“ von „bricht im Fenster ab“.
+  const regOpen = accTr.reduce((n, tr) => n + (accB[tr].reg_open || 0), 0), regCancel = accTr.reduce((n, tr) => n + (accB[tr].reg_cancel || 0), 0);
+  push('  Registrierfenster geöffnet', regOpen + ' (abgebrochen ' + regCancel + ', registriert ' + regTotal + ')');
   push('  Konto-Blase gezeigt → Registrierung im selben Aufruf', kontoShown ? kontoThenReg + ' von ' + kontoShown + ' (' + _pct(kontoThenReg, kontoShown) + '%)' : 'k.A. (keine Blase gezeigt)');
   push('');
   push('  Lesehilfe', 'Registrierung ohne vorherige Blase = anderer Anlass (Band-Link, Lehrkraft). Logins je Trainer zeigen, wo Konten wirklich genutzt werden; auf der Landing heißt der Trainer „Landing“.');

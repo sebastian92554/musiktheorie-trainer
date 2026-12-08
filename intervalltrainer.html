@@ -7771,6 +7771,25 @@
                 return `Weder das Rahmenintervall ${size} noch die Feinbestimmung „${parsed.quality}“ stimmen.`;
             },
 
+            // Schreibfehler erkennen (Freitext, 1b/1c): Das letzte Wort der Eingabe liegt nahe an einem Intervallnamen
+            // (höchstens zwei Buchstaben Abstand, bei kurzen Namen einer), wird aber nicht erkannt → Hinweis auf die
+            // Schreibweise, ohne das Wort vorzusagen (Sebo 8.12.2026: die Schreibung soll gelernt werden; Tracking
+            // 27.11.–6.12.: „Undozime“, „duozime“, „dedzimo“).
+            _nearIntervalName(input) {
+                const w = String(input || '').toLowerCase().trim().split(/\s+/).pop().replace(/[^a-zäöü]/g, '');
+                if (w.length < 4) return false;
+                const names = ['prime', 'sekunde', 'terz', 'quarte', 'quinte', 'sexte', 'septime', 'oktave', 'none', 'dezime', 'undezime', 'duodezime', 'tredezime'];
+                const dist = (a, b) => {
+                    const d = [];
+                    for (let i = 0; i <= a.length; i++) d[i] = [i];
+                    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+                    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+                        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                    return d[a.length][b.length];
+                };
+                return names.some(n => dist(w, n) <= (n.length >= 6 ? 2 : 1));
+            },
+
             checkInt4Answer() {
                 const task = this._int4Task;
                 if (!task) return;
@@ -9741,7 +9760,9 @@
                         // Größe und Qualität getrennt melden — sonst weiß man nicht,
                         // welche der beiden Angaben nachgebessert werden muss
                         let nameHint = '';
-                        if (isFeinbestimmungActive) {
+                        if (inputSize === null && this._nearIntervalName(userInput)) {
+                            nameHint = ' — So geschrieben gibt es das Intervall nicht. Prüfe die Schreibweise.';
+                        } else if (isFeinbestimmungActive) {
                             const sizeOk = inputSize === correctSize;
                             const qualOk = inputQuality === correctQuality;
                             if (sizeOk !== qualOk) nameHint = ' — ' + this._intervalPartHint({ quality: inputQuality, size: inputSize }, sizeOk, qualOk);

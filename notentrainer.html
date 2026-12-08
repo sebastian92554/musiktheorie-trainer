@@ -2483,20 +2483,22 @@
                 const kb = `<div class="wq-kb">${kbEl ? kbEl.innerHTML.replace(/\sid="[^"]*"/g, '').replace(/\sonclick="[^"]*"/g, '') : ''}</div>`;
                 return { kind: samePc ? 'lage' : vzErr ? 'vz' : 'taste', user: 'die Taste ' + keyName, uhtml: 'die Taste ' + wqRed(keyName), verb: 'angeklickt', uname: keyName, uoct: k.octave, ustamm: errorTracker._extractStammton(k.name), img, kb, hasVz, ...info };
             }
-            const raw = (document.getElementById('noteInput').value || '').trim();
+            const raw = app.normalizeOctaveNotation((document.getElementById('noteInput').value || '').trim());
             if (!raw) return null;
-            const name = raw.charAt(0).toUpperCase() + raw.slice(1);
+            const bare = raw.replace(/['’,]+/g, '');
+            const name = bare.charAt(0).toUpperCase() + bare.slice(1);
             let user = name;
-            // Mit Lagen gehört die gewählte Oktave zur Antwort (Helmholtz wie im Trainer)
+            // Mit Lagen gehört die Lage zur Antwort: aus dem Auswahlfeld oder aus den Strichen im Text (Helmholtz wie im Trainer)
             const octSel = document.getElementById('octaveDropdown');
-            if (c.opts.includes('lagen') && octSel) {
-                const num = { kontra: 1, gross: 2, klein: 3, eingestrichen: 4, zweigestrichen: 5, dreigestrichen: 6 }[octSel.value];
+            const uoct = c.opts.includes('lagen') ? ((octSel && octSel.value) || app._typedOctave(raw) || '') : '';
+            if (c.opts.includes('lagen')) {
+                const num = { kontra: 1, gross: 2, klein: 3, eingestrichen: 4, zweigestrichen: 5, dreigestrichen: 6 }[uoct];
                 user = num ? noteToHelmholtz(user, num) : user + ' (ohne Lage)';
             }
             const stOk = errorTracker._extractStammton(name).toLowerCase() === errorTracker._extractStammton(t.name).toLowerCase();
             const vzOk = errorTracker._extractVZ(name) === errorTracker._extractVZ(t.name);
             const kind = !stOk ? (info.ledger ? 'hilf' : 'stamm') : !vzOk ? 'vz' : 'lage';
-            return { kind, user, uhtml: wqRed(user), verb: 'eingegeben', uname: user, uoct: octSel && octSel.value ? octSel.value : null, ustamm: errorTracker._extractStammton(name), img, hasVz, ...info };
+            return { kind, user, uhtml: wqRed(user), verb: 'eingegeben', uname: user, uoct: uoct || null, ustamm: errorTracker._extractStammton(name), img, hasVz, ...info };
         }
 
         // Antwort im Text: ein Notenname ist eine Einheit und wird ganz rot (nicht Stammton/Vorzeichen/Lage
@@ -2604,7 +2606,8 @@
                 a = { correctNote: t.name, octave: t.octave, clef: t.clef, userInput: samePc ? t.name : k.name, userOctave: k.octave };
             } else {
                 const o = document.getElementById('octaveDropdown');
-                a = { correctNote: t.name, octave: t.octave, clef: t.clef, userInput: (document.getElementById('noteInput').value || '').trim(), userOctave: (c.opts.includes('lagen') && o && o.value) || undefined };
+                const rawIn = app.normalizeOctaveNotation((document.getElementById('noteInput').value || '').trim());
+                a = { correctNote: t.name, octave: t.octave, clef: t.clef, userInput: rawIn.replace(/['’,]+/g, ''), userOctave: (c.opts.includes('lagen') && ((o && o.value) || app._typedOctave(rawIn))) || undefined };
             }
             at.uacc = errorTracker._extractVZ(a.userInput);
             at.own = endPic(a, { kind: at.kind, uname: at.uname, uacc: at.uacc }, c, true);
@@ -5248,7 +5251,7 @@
                     body: `<p><strong>Du kannst schon:</strong> Töne mit ihrer Lage bestimmen, von c' bis h''.</p>
                         <p><strong>Jetzt lernst du:</strong> Noten auf Hilfslinien lesen. Über und unter dem System geht es mit kurzen Hilfslinien weiter, hier bis zur 3. Hilfslinie. <strong>Hilfslinien zählen wie normale Linien: abwechselnd Linie und Zwischenraum, und die Tonreihe läuft einfach weiter.</strong> Unten: c' auf der 1., a auf der 2., f auf der 3. Hilfslinie, das ist die kleine Oktave. Oben: a'' auf der 1., c''' auf der 2., e''' auf der 3. Hilfslinie, ab c''' dreigestrichen.</p>
                         <div class="lk-visual" id="lkVisualHilfslinien"></div>
-                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Namen ein und wähle im Auswahlfeld die Lage: unter c' „kleine Oktave“, ab c''' „dreigestrichene Oktave“.</div>
+                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Namen ein und gib die Lage an, im Auswahlfeld oder mit Strichen: unter c' „kleine Oktave“ (a, g …), ab c''' „dreigestrichene Oktave“ (c''', d''' …).</div>
                         <div class="lk-tip lk-tip-ask">
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'noten1_basis')"><summary>Unsicher beim Weiterzählen über und unter dem System?</summary><div class="lk-ask-a">Abwärts läuft die Reihe rückwärts: … C – H – A, aufwärts vorwärts: … H – C – D – E. Unter c' kommen also h, a, g, f, über h'' c''', d''', e'''. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('noten1_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'noten1_lagen')"><summary>Unsicher bei den Lagen?</summary><div class="lk-ask-a">Die Lage wechselt beim C: unter c' klein, c' bis h' eingestrichen, ab c'' zweigestrichen, ab c''' dreigestrichen. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('noten1_lagen', false); return false">Ausführlich nachlesen ›</a></div></details>
@@ -5269,7 +5272,7 @@
                     body: `<p><strong>Du kannst schon:</strong> Töne im Violinschlüssel benennen, auch mit Vorzeichen.</p>
                         <p><strong>Jetzt lernst du:</strong> die Lage eines Tons bestimmen. Nach h' beginnt die Reihe mit c'' von vorn, die Stammtöne wiederholen sich. Die Lage sagt, welches davon gemeint ist: c' heißt eingestrichen, c'' zweigestrichen. <strong>Die Lage wechselt immer beim C: Von c' (Hilfslinie unter dem System) bis h' ist alles eingestrichen, ab c'' (3. Zwischenraum) alles zweigestrichen.</strong></p>
                         <div class="lk-visual" id="lkVisualLagen"></div>
-                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Namen ein und wähle im Auswahlfeld die Lage: „eingestrichene Oktave“ oder „zweigestrichene Oktave“.</div>
+                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Namen ein und gib die Lage an: im Auswahlfeld („eingestrichene Oktave“ oder „zweigestrichene Oktave“) oder mit Strichen (a', a'').</div>
                         <div class="lk-tip lk-tip-ask">
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link_1')"><summary>Unsicher, ob ein Ton über oder unter c'' liegt?</summary><div class="lk-ask-a">Zähle vom c'' im 3. Zwischenraum aus: Darunter ist alles eingestrichen, z.&nbsp;B. a' im 2. Zwischenraum. Ab c'' aufwärts ist alles zweigestrichen, z.&nbsp;B. e'' im 4. Zwischenraum.</div></details>
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'noten1_vorzeichen')"><summary>Unsicher bei den Vorzeichen?</summary><div class="lk-ask-a">Mit <span class="vz-sharp"></span> hängst du „is“ an, mit <span class="vz-flat"></span> „es“: F wird Fis, D wird Des. Ausnahmen: Es, As, B. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('noten1_vorzeichen', false); return false">Ausführlich nachlesen ›</a></div></details>
@@ -5333,7 +5336,7 @@
                     body: `<p><strong>Du kannst schon:</strong> Töne im Bassschlüssel mit ihrer Lage bestimmen, vom großen C bis zum kleinen h.</p>
                         <p><strong>Jetzt lernst du:</strong> Hilfslinien im Bassschlüssel lesen. Über und unter dem System geht es weiter, bis zur 3. Hilfslinie. <strong>Hilfslinien zählen wie normale Linien, die Tonreihe läuft weiter, und die Lage wechselt wieder beim C.</strong> Unten: unter dem großen C (2. Hilfslinie) kommt H im Zwischenraum, dann A auf der 3. Hilfslinie, das ist die Kontra-Oktave, geschrieben mit Komma: H, A,. Oben: c' auf der 1., e' auf der 2., g' auf der 3. Hilfslinie, die eingestrichene Oktave.</p>
                         <div class="lk-visual" id="lkVisualNoten2Hilfslinien"></div>
-                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Namen ein und wähle im Auswahlfeld die Lage: unter dem großen C „Kontra-Oktave“, ab c' „eingestrichene Oktave“.</div>
+                        <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Namen ein und gib die Lage an, im Auswahlfeld oder mit Strichen: unter dem großen C „Kontra-Oktave“ (H, A,), ab c' „eingestrichene Oktave“ (c', e' …).</div>
                         <div class="lk-tip lk-tip-ask">
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'noten2_basis')"><summary>Unsicher beim Weiterzählen über und unter dem System?</summary><div class="lk-ask-a">Abwärts läuft die Reihe rückwärts: … C – H – A, aufwärts vorwärts: … A – H – C – D – E – F – G. Unter dem großen C kommen also H, und A,, über dem kleinen h c' bis g'. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('noten2_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'noten2_lagen')"><summary>Unsicher bei den Lagen?</summary><div class="lk-ask-a">Die Lage wechselt beim C: ab c' eingestrichen, ab dem kleinen c (2. Zwischenraum) klein, darunter groß bis zum großen C, darunter Kontra. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('noten2_lagen', false); return false">Ausführlich nachlesen ›</a></div></details>
@@ -6728,7 +6731,8 @@
                 });
                 
                 // Handle different apostrophe characters (`, ´, ʹ, ′, etc.)
-                input = input.replace(/[`´ʹ′]/g, "'");
+                // iPad/iPhone ersetzen ' beim Tippen durch ’ und '' durch “ oder ” („Smart Punctuation“) – alles sind Striche
+                input = input.replace(/[`´ʹ′’‘]/g, "'").replace(/[“”„″]/g, "''");
                 
                 // Handle superscript numbers (¹, ², ³)
                 input = input.replace(/¹/g, "'");
@@ -6736,6 +6740,15 @@
                 input = input.replace(/³/g, "'''");
                 
                 return input;
+            },
+
+            // Lage aus Strichen im Textfeld (c'' → zweigestrichen, C, → Kontra), wie die Karten sie zeigen. Nur ausdrückliche
+            // Zeichen zählen; ein großer Anfangsbuchstabe allein nicht (Tablets schreiben ihn oft von selbst: „F'“, „B1“).
+            _typedOctave(input) {
+                const m = String(input || '').trim().match(/^[a-h](?:is|es|s)?('{1,3}|,)$/i);
+                if (!m) return null;
+                if (m[1] === ',') return 'kontra';
+                return ['eingestrichen', 'zweigestrichen', 'dreigestrichen'][m[1].length - 1];
             },
 
             checkAnswer() {
@@ -6765,6 +6778,26 @@
                     return;
                 }
                 
+                // Lagen-Übung: Die Lage kommt aus dem Auswahlfeld oder aus Strichen im Textfeld (c'', C,), wie die Karte sie
+                // zeigt. Fehlt beides, gibt es nur einen Hinweis – kein Versuch, kein Fehler (Sebo 8.12.2026; vorher zählte
+                // jede Antwort ohne gewählte Lage als falsch, auch „fis''“).
+                const lagenMode = !!(this.quickStartMode && this.quickStartMode !== 'profi' && quickStart.currentOptions.includes('lagen'));
+                let typedOct = null, octaveFromText = false;
+                if (lagenMode && this.validationState.noteInput === null) {
+                    const dd = document.getElementById('octaveDropdown');
+                    typedOct = this._typedOctave(this.normalizeOctaveNotation(userInput));
+                    if (!(dd && dd.value) && !typedOct) {
+                        const strokes = !!dd && Array.from(dd.options).some(o => /gestrichen|kontra/.test(o.value));
+                        feedbackEl.textContent = 'Die Lage fehlt. Wähle sie im Auswahlfeld' + (strokes ? " oder tippe sie mit Strichen, zum Beispiel c' oder c''." : '.');
+                        feedbackEl.className = 'feedback incorrect';
+                        feedbackEl.classList.remove('hidden');
+                        setTimeout(() => { feedbackEl.classList.add('hidden'); }, 3500);
+                        if (dd) dd.focus();
+                        return;
+                    }
+                    octaveFromText = !(dd && dd.value) && !!typedOct;
+                }
+
                 // === ANSWER-HANDLING-PATTERN (NT) ===
                 // Score + handleAnswer: nur beim ERSTEN Versuch (isFirstCheck guard)
                 // Quiz-Flow (generateNote): IMMER — auch nach Retry-Korrektur
@@ -6829,15 +6862,10 @@
                             this.normalizeNote(userNoteName).some(un => un === cn)
                         );
                         
-                        // Oktave aus Dropdown prüfen
+                        // Lage aus dem Auswahlfeld, sonst aus den Strichen im Text (fehlt beides, kam oben der Hinweis)
                         const octaveDropdown = document.getElementById('octaveDropdown');
-                        const selectedOctave = octaveDropdown ? octaveDropdown.value : null;
+                        const selectedOctave = (octaveDropdown && octaveDropdown.value) || typedOct || '';
                         qsOctaveCorrect = selectedOctave === this.currentNote.octave;
-                        
-                        // Dropdown nicht gewählt?
-                        if (!selectedOctave) {
-                            qsOctaveCorrect = false;
-                        }
                         
                         this.validationState.noteInput = qsNoteCorrect && qsOctaveCorrect;
                         // Speichere Details für Feedback
@@ -6846,8 +6874,9 @@
                         this.validationState.qsUserOctave = selectedOctave || '';   // eigene Lage für die Fehlerliste
                         
                         // Visuelle Markierung - BEIDE unabhängig prüfen
-                        // Textfeld
-                        if (qsNoteCorrect) {
+                        // Textfeld (kam die Lage aus dem Text, gehört sie zum Feld: ✓ nur, wenn Name und Lage stimmen,
+                        // sonst bliebe das Feld mit den falschen Strichen gesperrt)
+                        if (qsNoteCorrect && (!octaveFromText || qsOctaveCorrect)) {
                             noteInput.classList.add('input-validated-correct');
                             noteInput.disabled = true;
                             noteInputStatus.className = 'input-status-icon correct';
@@ -6857,8 +6886,8 @@
                             noteInputStatus.className = 'input-status-icon incorrect';
                             noteInputStatus.textContent = '✗';
                         }
-                        // Dropdown
-                        if (octaveDropdown) {
+                        // Dropdown (bleibt neutral, wenn die Lage aus dem Text kam)
+                        if (octaveDropdown && !octaveFromText) {
                             octaveDropdown.style.borderColor = qsOctaveCorrect ? '#22c55e' : '#ef4444';
                         }
                     } else {
@@ -6904,7 +6933,7 @@
                     // Count score only on first successful completion
                     if (isFirstCheck) {
                         tracker.activity();
-                        if (this.quickStartMode) { try { errorTracker.logAnswer({ isCorrect: true, correctNote: this.currentNote.name, userInput: userInput, userOctave: this.validationState && this.validationState.qsUserOctave, clef: this.currentNote.clef, octave: this.currentNote.octave, options: quickStart.currentOptions, category: '', lageCorrect: this.validationState && this.validationState.qsOctaveCorrect, tastaturActive: this.settings.requireKeyboard, tastaturCorrect: this.validationState && this.validationState.keyboard === true }); } catch (e) {} }
+                        if (this.quickStartMode) { try { errorTracker.logAnswer({ isCorrect: true, correctNote: this.currentNote.name, userInput: lagenMode ? userInput.replace(/['’,]+/g, '') : userInput, userOctave: this.validationState && this.validationState.qsUserOctave, clef: this.currentNote.clef, octave: this.currentNote.octave, options: quickStart.currentOptions, category: '', lageCorrect: this.validationState && this.validationState.qsOctaveCorrect, tastaturActive: this.settings.requireKeyboard, tastaturCorrect: this.validationState && this.validationState.keyboard === true }); } catch (e) {} }
 
                         // QUICK-START: Nur handleAnswer, KEIN Score-Update
                         if (this.quickStartMode) {
@@ -6942,7 +6971,7 @@
                     // Count as failure ONLY on first check
                     if (isFirstCheck) {
                         tracker.activity();
-                        if (this.quickStartMode) { try { errorTracker.logAnswer({ isCorrect: false, correctNote: this.currentNote.name, userInput: userInput, userOctave: this.validationState && this.validationState.qsUserOctave, clef: this.currentNote.clef, octave: this.currentNote.octave, options: quickStart.currentOptions, category: '', lageCorrect: this.validationState && this.validationState.qsOctaveCorrect, tastaturActive: this.settings.requireKeyboard, tastaturCorrect: this.validationState && this.validationState.keyboard === true }); } catch (e) {} }
+                        if (this.quickStartMode) { try { errorTracker.logAnswer({ isCorrect: false, correctNote: this.currentNote.name, userInput: lagenMode ? userInput.replace(/['’,]+/g, '') : userInput, userOctave: this.validationState && this.validationState.qsUserOctave, clef: this.currentNote.clef, octave: this.currentNote.octave, options: quickStart.currentOptions, category: '', lageCorrect: this.validationState && this.validationState.qsOctaveCorrect, tastaturActive: this.settings.requireKeyboard, tastaturCorrect: this.validationState && this.validationState.keyboard === true }); } catch (e) {} }
 
                         // QUICK-START: Nur handleAnswer, KEIN Score-Update
                         if (this.quickStartMode) {
@@ -6985,7 +7014,12 @@
                     
                     feedbackEl.className = 'feedback incorrect';
                     const feedbackParts = [];
-                    if (this.validationState.noteInput === false) {
+                    const mark = ok => ok ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>';
+                    if (lagenMode && typeof this.validationState.qsNoteCorrect === 'boolean') {
+                        // Name und Lage getrennt melden – sonst stand „Notenname ✗“, obwohl nur die Lage falsch war
+                        feedbackParts.push('Notenname: ' + mark(this.validationState.qsNoteCorrect));
+                        feedbackParts.push('Lage: ' + mark(this.validationState.qsOctaveCorrect));
+                    } else if (this.validationState.noteInput === false) {
                         feedbackParts.push(`Notenname: <span style="color:#ef4444;">✗</span>`);
                     } else if (this.validationState.noteInput === true) {
                         feedbackParts.push(`Notenname: <span style="color:#22c55e;">✓</span>`);

@@ -401,6 +401,10 @@
   }
 
   function _openModal(id) { _closeModals(); var m = _el(id); if (m) m.classList.add('active'); }
+  // Registrieren: Öffnen und Abbruch des Fensters melden (seit 8.12.2026; die Konto-Blase wurde oft gezeigt, aber
+  // niemand registrierte sich – ob das Fenster überhaupt aufgeht, war nicht zu sehen).
+  var _regKeep = false;   // Erfolgsfall öffnet das Fenster mit dem Code neu – kein Abbruch
+  function _openRegister() { _openModal('acc-m-register'); _track('reg_open'); }
   // Allgemeiner Bestätigungsdialog im selben Look (z. B. „Fortschritt zurücksetzen“ in den Trainern).
   // Account.confirm({ title, text, ok, danger }) → Promise<boolean>; Abbrechen, Escape und Tipp auf den Hintergrund lösen false aus.
   var _confirmResolve = null;
@@ -413,6 +417,8 @@
   };
   function _closeModals() {
     if (_confirmResolve) { var rz = _confirmResolve; _confirmResolve = null; rz(false); }
+    var regM = _el('acc-m-register'), regF = _el('acc-reg-form');
+    if (!_regKeep && regM && regM.classList.contains('active') && regF && regF.style.display !== 'none') _track('reg_cancel');
     var ov = document.querySelectorAll('.acc-overlay');
     for (var i = 0; i < ov.length; i++) ov[i].classList.remove('active');
     ['acc-reg-msg', 'acc-log-msg', 'acc-res-msg', 'acc-del-msg', 'acc-nc-msg'].forEach(function (i) { var e = _el(i); if (e) e.textContent = ''; });
@@ -451,7 +457,7 @@
     Account.register(u, p).then(function (r) {
       _busy = false;
       if (r && r.ok) {
-        _openModal('acc-m-register');   // falls doch geschlossen: Fenster mit dem Code wieder zeigen
+        _regKeep = true; _openModal('acc-m-register'); _regKeep = false;   // falls doch geschlossen: Fenster mit dem Code wieder zeigen
         _el('acc-reg-code').textContent = r.recovery_code;
         _wireCopy('acc-reg-copy', r.recovery_code);
         _show('acc-reg-form', false); _show('acc-reg-success', true);
@@ -556,7 +562,7 @@
       case 'login-submit': _doLogin(); break;
       case 'reset-submit': _doReset(); break;
       case 'open-login': _openModal('acc-m-login'); break;
-      case 'open-register': _openModal('acc-m-register'); break;
+      case 'open-register': _openRegister(); break;
       case 'open-reset': _openModal('acc-m-reset'); break;
       case 'logout': _doLogout(); break;
       case 'open-settings': _openModal('acc-m-settings'); break;
@@ -616,7 +622,7 @@
 
   // UI-Hooks nach außen (z.B. für einen eigenen „Anmelden"-Button im Header)
   Account.openLogin = function () { _openModal('acc-m-login'); };
-  Account.openRegister = function () { _openModal('acc-m-register'); };
+  Account.openRegister = function () { _openRegister(); };
   Account.renderBar = _renderBar;
   Account.toast = _toast;
   // Status-Anzeige aktivieren (Trainer rufen das beim Laden auf; Landing nicht).
