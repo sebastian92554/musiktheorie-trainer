@@ -883,6 +883,10 @@
         .band-links .account-bar { gap: 0.7rem; }
         .band-links .account-bar .acc-btn { background: none; color: #fff; opacity: 0.85; padding: 0; font-size: 0.8rem; font-weight: 500; border-radius: 0; }
         .band-links .account-bar .acc-btn:hover { background: none; opacity: 1; text-decoration: underline; }
+        /* iPad: Die Band-Links liegen 13 px unter der Oberkante und waren nur 16 px hoch – Tippfläche unsichtbar auf 44 px
+           Höhe erweitert (Pseudo-Element, kein Layoutwechsel; Sebo 8.12.2026). */
+        .band-links .st-home-link, .band-links .account-bar .acc-btn { position: relative; }
+        .band-links .st-home-link::before, .band-links .account-bar .acc-btn::before { content: ''; position: absolute; left: -0.3rem; right: -0.3rem; top: -0.9rem; bottom: -0.9rem; }
         .band-links .account-bar .acc-who { font-size: 0.8rem; color: #fff; }
         .band-links .account-bar .acc-who small { color: #cbd5e1; }
         /* Anker einer Blase (Coach Mark) pulsiert wie der Hilfe-Knopf beim Nudge: gefüllt + Ring */
