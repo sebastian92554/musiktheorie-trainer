@@ -464,16 +464,11 @@
             flex-wrap: wrap;
         }
 
-        /* GRID LAYOUT: Staff + optionales HS-Panel */
         .staff-and-hs-wrapper {
             display: grid;
             grid-template-columns: 1fr;
             gap: 0.5rem;
             margin-bottom: 0.5rem;
-        }
-
-        .staff-and-hs-wrapper.with-hs-panel {
-            grid-template-columns: 1fr auto;
         }
 
         @media (min-width: 769px) {
@@ -484,30 +479,32 @@
             }
         }
 
-        @media (max-width: 500px) {
-            .staff-and-hs-wrapper.with-hs-panel {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* HS-Panel Styles */
+        /* Terz-Felder neben dem Notensystem (Knoten 2): Beschriftung „obere Terz“ / „untere Terz“, Antippen eines Felds
+           färbt die beiden Notenköpfe der Terz (Sebo 8.12.2026; Entwurf _entwicklung/mock_dt_terzfelder.html).
+           Der Hör-Knopf sitzt im leeren Rand links vom Schlüssel (left setzt _placeAudio()). */
+        .staff-row { display: flex; align-items: center; justify-content: center; gap: 18px; position: relative; }
+        .staff-row #staffContainer { flex: 0 1 auto; min-width: 0; }
+        .staff-row #staffContainer svg { max-width: 100%; height: auto; }
+        #audioControls { position: absolute; top: 50%; transform: translateY(-50%); }
+        #staffContainer ellipse.terz-lit { fill: #10b981 !important; }
         .hs-panel {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
-            justify-content: center;
-            padding: 1rem;
-            min-width: 130px;
+            gap: 14px;
+            padding: 0 0 0 6px;
+            flex: 0 0 auto;
         }
         .hs-panel.hidden { display: none; }
+        .hs-panel > div { display: flex; align-items: center; gap: 8px; }
         .hs-row-label {
-            font-size: 0.75rem;
-            color: #6b7280;
-            margin-bottom: 0.25rem;
+            font-size: 0.85rem;
+            color: #334155;
+            font-weight: 600;
+            margin: 0;
             white-space: nowrap;
         }
         .hs-select {
-            width: 100%;
+            width: 120px;
             padding: 0.5rem;
             border: 2px solid #d1d5db;
             border-radius: 8px;
@@ -518,6 +515,16 @@
             cursor: pointer;
         }
         .hs-select:focus { border-color: #334155; outline: none; }
+        @media (max-width: 500px) {
+            .staff-row { gap: 10px; }
+            .hs-panel { gap: 10px; padding-left: 2px; }
+            .hs-panel > div { flex-direction: column; align-items: flex-start; gap: 2px; }   /* Beschriftung über dem Feld, damit das Notensystem breit bleibt */
+            .hs-select { width: 104px; font-size: 0.95rem; padding: 0.4rem; }
+            .hs-row-label { font-size: 0.8rem; }
+            #audioControls { width: 46px; }
+            #audioControls #playChordBtn { width: 36px !important; height: 36px !important; padding: 6px !important; }
+            #audioControls #audioModeToggle { font-size: 0.5rem !important; white-space: normal !important; line-height: 1.1; text-align: center; }
+        }
 
         @media (max-width: 768px) {
             .input-split {
@@ -1662,8 +1669,8 @@
                             <span class="clef-badge" id="displayBadge" style="background: #ddd6fe; color: #5b21b6;">Harmonisch</span>
                         </div>
                     </div>
-                    <div style="display: flex; align-items: center; justify-content: center; gap: 0;">
-                        <div id="staffContainer" style="flex: 0 1 auto;"></div>
+                    <div class="staff-row">
+                        <div id="staffContainer"></div>
                         <div id="audioControls" style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px;">
                             <button type="button" id="playChordBtn" onclick="app.playChord()" title="Dreiklang anhören"
                                 style="background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 50%;
@@ -1679,11 +1686,10 @@
                             </button>
                             <button type="button" id="audioModeToggle" onclick="app.toggleAudioMode()" style="background: none; border: none; cursor: pointer; font-size: 0.65rem; color: #6b7280; padding: 0; white-space: nowrap;">♪♪ harmonisch</button>
                         </div>
+                        <!-- Terz-Felder (Knoten 2) neben dem Notensystem -->
+                        <div class="hs-panel hidden" id="hsPanel"></div>
                     </div>
                 </div>
-
-                <!-- HS-Panel (rechts neben Staff, nur bei Aufsteiger sichtbar) -->
-                <div class="card hs-panel hidden" id="hsPanel"></div>
 
             </div>
 
@@ -2130,7 +2136,7 @@
             } else if (c.mode === 'benennen' || c.mode === 'umk') {
                 if (c.mode === 'umk') o.push(['stellung', 'Ich erkenne die Umkehrung nicht.']);
                 o.push(['gt', 'Ich finde den Grundton nicht.']);
-                o.push(['art', c.opts.includes('augmented') ? 'Ich bin unsicher bei der Art (Dur, Moll, übermäßig, vermindert).' : 'Ich bin unsicher, ob es Dur oder Moll ist.']);
+                o.push(['art', c.opts.includes('augmented') ? 'Ich bin unsicher beim Dreiklangstyp (Dur, Moll, übermäßig, vermindert).' : 'Ich bin unsicher, ob es Dur oder Moll ist.']);
                 if (c.mode === 'benennen' && c.opts.includes('vorzeichen')) o.push(['vz', 'Ich verwechsle „is“ und „es“.']);
             } else {
                 if (c.inv) o.push(['stellung', 'Ich bin unsicher bei den Umkehrungen.']);
@@ -2362,16 +2368,16 @@
                 const one = a.id === b.id;
                 if (both('ok1') && never('ok2')) return `${one ? 'Du hast beide Male' : 'Du hast beide Male'} ${d2} richtig bestimmt, aber ${d1} nicht.`;
                 if (both('ok2') && never('ok1')) return `Du hast beide Male ${d1} richtig bestimmt, aber ${d2} nicht.`;
-                if (!same) return `Nicht gestimmt hat ${one ? 'beim 1. Versuch' : 'bei der 1. Aufgabe'} ${partW(a)}, ${one ? 'beim 2. Versuch' : 'bei der 2. Aufgabe'} ${partW(b)}.`;
-                if (a.kind === 'art') return `Du hast beide Male beide Abstände richtig bestimmt, aber die Art nicht.`;
+                if (!same) return `Nicht gestimmt hat ${one ? 'beim 1. Versuch' : 'bei der 1. Aufgabe'} ${partW(a, c)}, ${one ? 'beim 2. Versuch' : 'bei der 2. Aufgabe'} ${partW(b, c)}.`;
+                if (a.kind === 'art') return `Du hast beide Male beide Abstände richtig bestimmt, aber ${app._artWort('akk', c.opts)} nicht.`;
                 return `Beide Male stimmten beide Abstände nicht.`;
             }
             if (c.mode === 'benennen' || c.mode === 'umk') {
                 const ch = a.ch;
                 const INVW = ['Grundstellung', '1. Umkehrung', '2. Umkehrung'];
-                if (!same) return `Nicht gestimmt hat ${one ? 'beim 1. Versuch' : 'bei der 1. Aufgabe'} ${partW(a)}, ${one ? 'beim 2. Versuch' : 'bei der 2. Aufgabe'} ${partW(b)}.`;
-                if (a.kind === 'stellung') return `Den Grundton ${ch.rootNote} und die Art „${TYPEW[ch.type]}“ hattest du beide Male richtig, die Stellung „${INVW[a.uinv]}“ nicht.`;
-                if (a.kind === 'art') return `Den Grundton ${ch.rootNote} hattest du beide Male richtig, die Art „${TYPEW[a.utype]}“ nicht.`;
+                if (!same) return `Nicht gestimmt hat ${one ? 'beim 1. Versuch' : 'bei der 1. Aufgabe'} ${partW(a, c)}, ${one ? 'beim 2. Versuch' : 'bei der 2. Aufgabe'} ${partW(b, c)}.`;
+                if (a.kind === 'stellung') return `Den Grundton ${ch.rootNote} und ${app._artWort('akk', c.opts)} „${TYPEW[ch.type]}“ hattest du beide Male richtig, die Stellung „${INVW[a.uinv]}“ nicht.`;
+                if (a.kind === 'art') return `Den Grundton ${ch.rootNote} hattest du beide Male richtig, ${app._artWort('akk', c.opts)} „${TYPEW[a.utype]}“ nicht.`;
                 if (a.kind === 'gtvz') return `Der Grundton hat ein ${accSym(accOf(ch.rootNote))}. Den Stammton hattest du beide Male richtig, das Vorzeichen nicht.`;
                 // Grundton-Stammton falsch: Lage nur in der Grundstellung nennen (in einer Umkehrung würde sie den Grundton verraten)
                 if (ch.inversion === 0) return `Der Grundton ist der unterste Ton und liegt ${posPhrase(posOf(ch.note1))}. Beide Male stimmte der Grundton nicht.`;
@@ -2379,7 +2385,7 @@
             }
             // Bilden
             const t = a.t;
-            if (!same) return `Nicht gestimmt hat ${one ? 'beim 1. Versuch' : 'bei der 1. Aufgabe'} ${partW(a)}, ${one ? 'beim 2. Versuch' : 'bei der 2. Aufgabe'} ${partW(b)}.`;
+            if (!same) return `Nicht gestimmt hat ${one ? 'beim 1. Versuch' : 'bei der 1. Aufgabe'} ${partW(a, c)}, ${one ? 'beim 2. Versuch' : 'bei der 2. Aufgabe'} ${partW(b, c)}.`;
             if (a.kind === 'rolle') {
                 const ok = [0, 1, 2].filter(r => !a.missing.includes(r) && !b.missing.includes(r)).map(r => ROLE[r].replace(/^den /, 'den ').replace(/^die /, 'die '));
                 const bad = [...new Set([...a.missing, ...b.missing])].map(r => ROLE[r]);
@@ -2394,8 +2400,8 @@
             const ROLEN = ['der Grundton', 'der Terzton', 'der Quintton'];
             return `Die Töne stimmen, aber nicht die Stellung „${t.label.split(', ')[1] || 'Grundstellung'}“: Bei dir liegt ${a.lowRole === b.lowRole ? 'beide Male ' : ''}${ROLEN[a.lowRole]} unten${a.lowRole === b.lowRole ? '' : `, beim 2. Versuch ${ROLEN[b.lowRole]}`}.`;
         }
-        function partW(x) {
-            return { stellung: 'die Stellung', gt: 'der Grundton', gtvz: 'das Vorzeichen des Grundtons', art: 'die Art', rolle: x.missing ? x.missing.map(r => ROLE[r].replace(/^den /, 'der ')).join(' und ') : 'ein Ton', rollevz: 'das Vorzeichen ' + (x.missing ? x.missing.map(r => ROLE[r].replace(/^den /, 'des ').replace(/ton$/, 'tons')).join(' und ') : 'eines Tons'), schreib: 'die Schreibweise', lage: 'die Stellung', hs1: 'der Abstand Grundton–Terzton', hs2: 'der Abstand Terzton–Quintton' }[x.kind] || 'ein Teil';
+        function partW(x, c) {   // c: der Fall (für das Wort Tongeschlecht/Dreiklangstyp)
+            return { stellung: 'die Stellung', gt: 'der Grundton', gtvz: 'das Vorzeichen des Grundtons', art: app._artWort('nom', c.opts), rolle: x.missing ? x.missing.map(r => ROLE[r].replace(/^den /, 'der ')).join(' und ') : 'ein Ton', rollevz: 'das Vorzeichen ' + (x.missing ? x.missing.map(r => ROLE[r].replace(/^den /, 'des ').replace(/ton$/, 'tons')).join(' und ') : 'eines Tons'), schreib: 'die Schreibweise', lage: 'die Stellung', hs1: 'der Abstand Grundton–Terzton', hs2: 'der Abstand Terzton–Quintton' }[x.kind] || 'ein Teil';
         }
 
         // ---- Hilfen: nur zu den beobachteten Fehlern, passend zur Aufgabe ----
@@ -2566,7 +2572,7 @@
             // Erwiderung wie im Endbildschirm; „Verklickt“ und „Weiß ich nicht“ bleiben unkommentiert
             const X = { hilf: 'An den Hilfslinien', vz: c.mode === 'finden' ? 'An den Vorzeichen' : 'Am Vorzeichen', lesen: 'Am Lesen der Noten',
                 tasten: 'Am Finden der Tasten', hs: 'Am Zählen der Halbtonschritte',
-                art: c.mode === 'benennen' || c.mode === 'umk' ? 'An der Art' : 'Am Muster von Dur und Moll',
+                art: c.mode === 'benennen' || c.mode === 'umk' ? app._artWort('am', c.opts) : 'Am Muster von Dur und Moll',
                 gt: 'Am Grundton', stellung: c.mode === 'umk' ? 'An der Umkehrung' : 'An den Umkehrungen' };
             let rel = '';
             if (X[choice]) {
@@ -2839,7 +2845,7 @@
         // was zusätzlich stimmte, bleibt stehen.
         function endConclusion(kinds, by, c, total, said) {
             const P = { ton: 'ein Ton im System', tonhilf: 'ein Ton auf Hilfslinien', tonvz: 'ein Ton mit Vorzeichen',
-                hs1: 'der Abstand Grundton–Terzton', hs2: 'der Abstand Terzton–Quintton', art: 'die Art',
+                hs1: 'der Abstand Grundton–Terzton', hs2: 'der Abstand Terzton–Quintton', art: app._artWort('nom', c.opts),
                 gt: 'der Grundton', gtvz: 'das Vorzeichen des Grundtons', stellung: 'die Stellung',
                 rolle: 'ein Ton des Dreiklangs', rollevz: 'das Vorzeichen eines Tons', schreib: 'die Schreibweise', lage: 'die Stellung' };
             // Töne finden: Es fehlte ein Ton; sonst stimmte ein Teil nicht
@@ -2848,9 +2854,9 @@
             let s;
             if (kinds.length === 1) {
                 const keep = (short, long) => said ? short : long;
-                if (top === 'art' && c.mode === 'hs') s = keep(`Beide Abstände stimmten${each}.`, `Beide Abstände stimmten${each}, nur die Art nicht.`);
-                else if (top === 'art') s = keep(`Der Grundton stimmte${each}.`, `Der Grundton stimmte${each}, nur die Art nicht.`);
-                else if (top === 'stellung') s = keep(`Grundton und Art stimmten${each}.`, `Grundton und Art stimmten${each}, nur die Stellung nicht.`);
+                if (top === 'art' && c.mode === 'hs') s = keep(`Beide Abstände stimmten${each}.`, `Beide Abstände stimmten${each}, nur ${app._artWort('nom', c.opts)} nicht.`);
+                else if (top === 'art') s = keep(`Der Grundton stimmte${each}.`, `Der Grundton stimmte${each}, nur ${app._artWort('nom', c.opts)} nicht.`);
+                else if (top === 'stellung') s = keep(`Grundton und ${app._artWort('', c.opts)} stimmten${each}.`, `Grundton und ${app._artWort('', c.opts)} stimmten${each}, nur die Stellung nicht.`);
                 else if (top === 'gtvz') s = keep(`Den Stammton des Grundtons hattest du${each} richtig.`, `Den Stammton des Grundtons hattest du${each} richtig, nur das Vorzeichen nicht.`);
                 else if (top === 'rollevz') s = keep(`Den Stammton hattest du${each} richtig.`, `Den Stammton hattest du${each} richtig, nur das Vorzeichen nicht.`);
                 else if (top === 'schreib') s = keep(`Die Töne klangen${each} richtig.`, `Die Töne klangen${each} richtig, nur die Schreibweise stimmte nicht.`);
@@ -2901,7 +2907,7 @@
             const it = items[0];
             if (it) return `Übe erst noch einmal ${it[3]}, bevor du diese Übung wiederholst. Dafür gibt es unten den Knopf „${it[2]}“.`;
             const P = { ton: 'die Töne im Notensystem', tonhilf: 'die Hilfslinien', tonvz: 'die Vorzeichen', hs1: 'den Abstand Grundton–Terzton', hs2: 'den Abstand Terzton–Quintton',
-                art: c.mode === 'hs' || bildenMode(c) ? 'das Muster von Dur und Moll' : 'die Art', gt: 'den Grundton', gtvz: 'das Vorzeichen des Grundtons', stellung: 'die Stellung',
+                art: c.mode === 'hs' || bildenMode(c) ? 'das Muster von Dur und Moll' : app._artWort('akk', c.opts), gt: 'den Grundton', gtvz: 'das Vorzeichen des Grundtons', stellung: 'die Stellung',
                 rolle: 'die Halbtonschritte zwischen den Tönen', rollevz: 'die Vorzeichen', schreib: 'die Schreibweise', lage: 'die Stellung' };
             if (by[kinds[0]].length >= 2) return `Lies die Erklärung noch einmal, bevor du die Übung wiederholst, und achte dabei besonders auf ${P[kinds[0]]}.`;
             return 'Lies die Erklärung noch einmal und prüf jede Antwort, bevor du sie abschickst.';
@@ -2946,7 +2952,7 @@
                 // Erwiderung nennt die Sache jeder Vermutung, damit der Bezug ohne „daran“ klar ist
                 const X = { hilf: 'An den Hilfslinien', vz: c.mode === 'finden' ? 'An den Vorzeichen' : 'Am Vorzeichen', lesen: 'Am Lesen der Noten',
                     tasten: 'Am Finden der Tasten', hs: 'Am Zählen der Halbtonschritte',
-                    art: c.mode === 'benennen' || c.mode === 'umk' ? 'An der Art' : 'Am Muster von Dur und Moll',
+                    art: c.mode === 'benennen' || c.mode === 'umk' ? app._artWort('am', c.opts) : 'Am Muster von Dur und Moll',
                     gt: 'Am Grundton', stellung: c.mode === 'umk' ? 'An der Umkehrung' : 'An den Umkehrungen' };
                 const by = {};
                 xs.forEach(x => (by[x.kind] = by[x.kind] || []).push(x));
@@ -5053,7 +5059,7 @@ const _lernkartenContent = {
         body: `<p><strong>Du kannst schon:</strong> die drei Töne eines Dreiklangs auf der Tastatur finden.</p>
             <p><strong>Jetzt lernst du:</strong> Dur und Moll unterscheiden. <strong>Ob ein Dreiklang Dur oder Moll ist, erkennst du an den Abständen zwischen seinen Tönen, gezählt in Halbtonschritten (HS).</strong> Das Muster ist fest: Alle Dur-Dreiklänge haben dieselben Abstände, egal auf welchem Ton sie beginnen. Für Moll gilt das genauso, nur mit anderen Abständen.</p>
             <div class="lk-visual" id="lkVisualDrei2a"></div>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Zähle die Halbtonschritte, wähle die Zahlen aus und bestimme die Art: Dur oder Moll. Klappt es noch nicht, schauen wir uns an einzelnen Dreiklängen genauer an, welche Abstände Dur und Moll haben.</div>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Zähle die Halbtonschritte der unteren und der oberen Terz, wähle sie aus und bestimme das Tongeschlecht: Dur oder Moll. Klappt es noch nicht, schauen wir uns an einzelnen Dreiklängen genauer an, welche Abstände Dur und Moll haben.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'intervalltrainer:int3_basis')"><summary>Unsicher beim Zählen der Halbtonschritte?</summary><div class="lk-ask-a">Von Taste zu Taste zählen, schwarze Tasten mit, die Starttaste nicht: Von C bis E sind es Cis, D, Dis, E, also 4. <a class="lk-ask-more" href="#" onclick="openCardFrame('intervalltrainer.html?lernkarte=int3_basis'); return false">Ausführlich im Intervalltrainer ↗</a></div></details>
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'notentrainer:noten3_basis')"><summary>Unsicher, wo die Töne auf der Tastatur liegen?</summary><div class="lk-ask-a">C liegt links neben den zwei schwarzen Tasten, F links neben den drei. <a class="lk-ask-more" href="#" onclick="openCardFrame('notentrainer.html?lernkarte=noten3_basis'); return false">Ausführlich im Notentrainer ↗</a></div></details>
@@ -5067,7 +5073,7 @@ const _lernkartenContent = {
         // Schritt 0 vor der ersten Aufgabe (statt Overlay) mit Kontrollfrage; abgenommener Text aus mock_dt_lernkarte_schritt.html
         step: true,
         check: {
-            q: "Kurz geprüft: Vom Grundton zum Terzton 3 Halbtonschritte, vom Terzton zum Quintton 4. Welche Art?",
+            q: "Kurz geprüft: Vom Grundton zum Terzton 3 Halbtonschritte, vom Terzton zum Quintton 4. Welches Tongeschlecht?",
             sub: "Vergleiche mit den beiden Mustern oben.",
             choices: [{ t: "Moll", ok: true }, { t: "Dur" }, { t: "beides möglich" }],
             ok: "Genau. 3 + 4 ist Moll.",
@@ -5075,8 +5081,8 @@ const _lernkartenContent = {
         },
         body: `<p><strong>Das hast du herausgefunden:</strong> Dur und Moll umfassen beide 7 Halbtonschritte, nur die Reihenfolge der Abstände ist umgekehrt. Das jeweilige Muster bleibt immer gleich.</p>
             <div class="lk-contrast" id="lkContrastDrei2Regel"></div>
-            <p><strong>Jetzt lernst du:</strong> die Halbtonschritte zählen und daraus die Art bestimmen. <strong>Dur: 4 + 3 Halbtonschritte. Moll: 3 + 4.</strong></p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle beide HS-Zahlen und die Art des Dreiklangs.</div>`,
+            <p><strong>Jetzt lernst du:</strong> die Halbtonschritte zählen und daraus das Tongeschlecht bestimmen. <strong>Dur: 4 + 3 Halbtonschritte. Moll: 3 + 4.</strong></p>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle für die untere und die obere Terz die Halbtonschritte aus und bestimme das Tongeschlecht: Dur oder Moll.</div>`,
         render() {
             const left = renderLernkarteTastatur({ numOctaves:1, title:'Dur: 4 + 3 HS', highlightKeys:[{key:'C',color:'#bbf7d0'},{key:'E',color:'#bbf7d0'},{key:'G',color:'#bbf7d0'}], arrows:[{from:'C',to:'E',label:'4 HS',color:'#059669'},{from:'E',to:'G',label:'3 HS',color:'#059669'}] });
             const right = renderLernkarteTastatur({ numOctaves:1, title:'Moll: 3 + 4 HS', highlightKeys:[{key:'C',color:'#fecaca'},{key:'Dis',displayName:'Es',color:'#fecaca'},{key:'G',color:'#fecaca'}], arrows:[{from:'C',to:'Dis',label:'3 HS',color:'#dc2626'},{from:'Dis',to:'G',label:'4 HS',color:'#dc2626'}], showBlackLabels:true });
@@ -5146,14 +5152,14 @@ const _lernkartenContent = {
         // Schritt 0 vor der ersten Aufgabe (statt Overlay) mit Kontrollfrage; abgenommener Text aus mock_dt_lernkarte_schritt.html
         step: true,
         check: {
-            q: "Kurz geprüft: 3 + 3 Halbtonschritte. Welche Art?",
+            q: "Kurz geprüft: 3 + 3 Halbtonschritte. Welcher Dreiklangstyp?",
             sub: "Das Prinzip steht oben, fett.",
             choices: [{ t: "vermindert", ok: true }, { t: "übermäßig" }, { t: "Moll" }, { t: "Dur" }],
             ok: "Genau. Zweimal 3 ist vermindert.",
-            nope: "Beide Abstände gleich, und beide klein: Welche Art ist das?"
+            nope: "Beide Abstände gleich, und beide klein: Welcher Dreiklangstyp ist das?"
         },
         body: `<p><strong>Du kannst schon:</strong> Dur (4 + 3) und Moll (3 + 4) unterscheiden.</p>
-            <p><strong>Jetzt lernst du:</strong> übermäßige und verminderte Dreiklänge erkennen. Zwei weitere Arten, bei ihnen sind beide Abstände gleich groß: <strong>übermäßig 4 + 4, vermindert 3 + 3.</strong> Übermäßig: C, E, Gis. Vermindert: C, Es, Ges. Zusammen sind das 8 bzw. 6 Halbtonschritte statt 7 wie bei Dur und Moll.</p>
+            <p><strong>Jetzt lernst du:</strong> übermäßige und verminderte Dreiklänge erkennen. Dur und Moll sind die beiden Tongeschlechter; mit übermäßig und vermindert gibt es vier Dreiklangstypen. Bei den zwei neuen sind beide Abstände gleich groß: <strong>übermäßig 4 + 4, vermindert 3 + 3.</strong> Übermäßig: C, E, Gis. Vermindert: C, Es, Ges. Zusammen sind das 8 bzw. 6 Halbtonschritte statt 7 wie bei Dur und Moll.</p>
             <div class="lk-contrast" id="lkContrastDrei2Aug" style="flex-wrap:wrap"></div>
             <div class="lk-task"><strong>Deine Aufgabe:</strong> Zähle die Halbtonschritte und wähle die Zahlen aus. Jetzt kann auch zweimal 4 oder zweimal 3 richtig sein.</div>
             <div class="lk-tip lk-tip-ask">
@@ -5219,11 +5225,11 @@ const _lernkartenContent = {
             nope: "Der unterste Ton ist der Grundton. Und 3 Halbtonschritte in der unteren Terz heißt …?"
         },
         body: `<p><strong>Du kannst schon:</strong> Dur (4 + 3) und Moll (3 + 4) an den Halbtonschritten erkennen.</p>
-            <p><strong>Jetzt lernst du:</strong> Dreiklänge benennen: Grundton und Art. <strong>In Grundstellung ist der unterste Ton der Grundton. Dann entscheidet die untere Terz: 4 Halbtonschritte → Dur, 3 → Moll.</strong> Bei C–E–G: Grundton C, von C bis E sind es 4 → C-Dur.</p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton ins Feld, z.&nbsp;B. „C“, und wähle die Art im Auswahlfeld.</div>
+            <p><strong>Jetzt lernst du:</strong> Dreiklänge benennen: Grundton und Tongeschlecht. <strong>In Grundstellung ist der unterste Ton der Grundton. Dann entscheidet die untere Terz: 4 Halbtonschritte → Dur, 3 → Moll.</strong> Bei C–E–G: Grundton C, von C bis E sind es 4 → C-Dur.</p>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton ins Feld, z.&nbsp;B. „C“, und wähle das Tongeschlecht im Auswahlfeld.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'drei2_basis')"><summary>Unsicher beim Muster von Dur und Moll?</summary><div class="lk-ask-a">Dur hat 4 + 3 Halbtonschritte, Moll 3 + 4: C-Dur ist C, E, G, c-Moll ist C, Es, G. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei2_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
-                <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link')"><summary>Unsicher, was ins Feld gehört?</summary><div class="lk-ask-a">Nur der Grundton, z.&nbsp;B. „A“. Die Art (Dur, Moll) wählst du darunter.</div></details>
+                <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link')"><summary>Unsicher, was ins Feld gehört?</summary><div class="lk-ask-a">Nur der Grundton, z.&nbsp;B. „A“. Das Tongeschlecht (Dur oder Moll) wählst du darunter.</div></details>
             </div>`
     },
     'drei3_vorzeichen': {
@@ -5239,7 +5245,7 @@ const _lernkartenContent = {
         },
         body: `<p><strong>Du kannst schon:</strong> Dreiklänge ohne Vorzeichen benennen.</p>
             <p><strong>Jetzt lernst du:</strong> Dreiklänge mit Vorzeichen benennen, oft schon am Grundton. <strong>Der Grundton heißt so, wie er notiert ist:</strong> Steht Cis im Notensystem, ist die Antwort „Cis“, nicht „Des“, auch wenn es dieselbe Taste ist.</p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton mit Vorzeichen ein, z.&nbsp;B. „Fis“, und wähle die Art.</div>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton mit Vorzeichen ein, z.&nbsp;B. „Fis“, und wähle das Tongeschlecht.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'notentrainer:vorzeichen')"><summary>Unsicher bei den Vorzeichennamen?</summary><div class="lk-ask-a">Mit <span class="vz-sharp"></span> hängst du „is“ an, mit <span class="vz-flat"></span> „es“: F wird Fis, D wird Des. Ausnahmen: Es, As, B. <a class="lk-ask-more" href="#" onclick="openCardFrame('notentrainer.html?lernkarte=vorzeichen'); return false">Ausführlich im Notentrainer ↗</a></div></details>
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'drei2_vorzeichen')"><summary>Unsicher beim Zählen mit Vorzeichen?</summary><div class="lk-ask-a">Die Abstände bleiben gleich, nur kommen schwarze Tasten dazu: D-Dur ist D, Fis, A, also 4 + 3. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei2_vorzeichen', false); return false">Ausführlich nachlesen ›</a></div></details>
@@ -5250,15 +5256,15 @@ const _lernkartenContent = {
         // Schritt 0 vor der ersten Aufgabe (statt Overlay) mit Kontrollfrage; abgenommener Text aus mock_dt_lernkarte_schritt.html
         step: true,
         check: {
-            q: "Kurz geprüft: Untere Terz 4, obere Terz 4. Welche Art?",
+            q: "Kurz geprüft: Untere Terz 4, obere Terz 4. Welcher Dreiklangstyp?",
             sub: "Das Prinzip steht oben, fett.",
             choices: [{ t: "übermäßig", ok: true }, { t: "Dur" }, { t: "vermindert" }, { t: "Moll" }],
             ok: "Genau. 4 + 4 ist übermäßig.",
             nope: "Die untere Terz allein reicht nicht. Was sagt die obere?"
         },
         body: `<p><strong>Du kannst schon:</strong> Dreiklänge mit Vorzeichen als Dur oder Moll benennen.</p>
-            <p><strong>Jetzt lernst du:</strong> auch übermäßige und verminderte Dreiklänge benennen. Das Auswahlfeld hat dafür zwei neue Einträge. <strong>Jetzt reicht die untere Terz nicht mehr: 4 unten können Dur (4 + 3) oder übermäßig (4 + 4) sein, 3 unten Moll (3 + 4) oder vermindert (3 + 3). Zähle beide Terzen.</strong></p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton ein und wähle die Art, auch „Übermäßig“ oder „Vermindert“.</div>
+            <p><strong>Jetzt lernst du:</strong> auch übermäßige und verminderte Dreiklänge benennen. Dur und Moll sind die beiden Tongeschlechter; mit übermäßig und vermindert gibt es vier Dreiklangstypen, das Auswahlfeld hat dafür zwei neue Einträge. <strong>Jetzt reicht die untere Terz nicht mehr: 4 unten können Dur (4 + 3) oder übermäßig (4 + 4) sein, 3 unten Moll (3 + 4) oder vermindert (3 + 3). Zähle beide Terzen.</strong></p>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton ein und wähle den Dreiklangstyp, auch „Übermäßig“ oder „Vermindert“.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'drei2_augmented')"><summary>Unsicher bei übermäßig und vermindert?</summary><div class="lk-ask-a">Übermäßig hat zweimal 4 Halbtonschritte (C, E, Gis), vermindert zweimal 3 (C, Es, Ges). <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei2_augmented', false); return false">Ausführlich nachlesen ›</a></div></details>
             </div>`
@@ -5276,7 +5282,7 @@ const _lernkartenContent = {
         },
         body: `<p><strong>Du kannst schon:</strong> Dreiklänge in allen vier Arten benennen.</p>
             <p><strong>Jetzt lernst du:</strong> Dreiklänge in jeder Lage benennen. Die Dreiklänge stehen jetzt auch tiefer oder höher, mit mehr Hilfslinien. <strong>Der unterste Ton bleibt der Grundton:</strong> Auch auf Hilfslinien stehen die Dreiklänge hier in Grundstellung. Der tiefste Ton gibt den Namen.</p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton ein und wähle die Art.</div>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton ein und wähle den Dreiklangstyp.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'notentrainer:hilfslinien')"><summary>Unsicher bei Noten auf Hilfslinien?</summary><div class="lk-ask-a">Hilfslinien zählen wie normale Linien: unter dem System c' auf der 1., a auf der 2. Hilfslinie; darüber a'' auf der 1., c''' auf der 2. <a class="lk-ask-more" href="#" onclick="openCardFrame('notentrainer.html?lernkarte=hilfslinien'); return false">Ausführlich im Notentrainer ↗</a></div></details>
             </div>`
@@ -5290,11 +5296,11 @@ const _lernkartenContent = {
             sub: "Das Prinzip steht oben, fett.",
             choices: [{ t: "g-Moll", ok: true }, { t: "G-Dur" }, { t: "g-vermindert" }, { t: "B-Dur" }],
             ok: "Genau. 3 + 4 ist Moll, Grundton G.",
-            nope: "Grundton ist der unterste Ton. 3 + 4: Welche Art ist das?"
+            nope: "Grundton ist der unterste Ton. 3 + 4: Welcher Dreiklangstyp ist das?"
         },
         body: `<p><strong>Du kannst schon:</strong> Dreiklänge in allen vier Arten und in jeder Lage benennen.</p>
-            <p><strong>Jetzt lernst du:</strong> Dreiklänge ohne Hörbeispiel benennen. Bisher konntest du den Dreiklang anhören, jetzt benennst du ihn nur nach dem Notenbild. <strong>Immer in derselben Reihenfolge: Grundton ablesen → beide Terzen zählen → Art bestimmen.</strong></p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton ein und wähle die Art.</div>
+            <p><strong>Jetzt lernst du:</strong> Dreiklänge ohne Hörbeispiel benennen. Bisher konntest du den Dreiklang anhören, jetzt benennst du ihn nur nach dem Notenbild. <strong>Immer in derselben Reihenfolge: Grundton ablesen → beide Terzen zählen → Dreiklangstyp bestimmen.</strong></p>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Tippe den Grundton ein und wähle den Dreiklangstyp.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'drei2_augmented')"><summary>Unsicher bei übermäßig und vermindert?</summary><div class="lk-ask-a">Übermäßig hat zweimal 4 Halbtonschritte (C, E, Gis), vermindert zweimal 3 (C, Es, Ges). <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei2_augmented', false); return false">Ausführlich nachlesen ›</a></div></details>
             </div>`
@@ -5315,7 +5321,7 @@ const _lernkartenContent = {
             <p><strong>Jetzt lernst du:</strong> Dreiklänge mit Doppelvorzeichen benennen. Vor dem Terzton oder dem Quintton kann ein <strong>Doppelvorzeichen</strong> stehen: Das Doppelkreuz erhöht um zwei Halbtonschritte, das Doppel-Be erniedrigt um zwei. <strong>Notiert wie der Stammton, aber zwei Tasten weiter:</strong> Ais-Dur ist Ais, Cisis, Eis. Cisis wird wie C notiert, liegt aber auf der Taste D.</p>
             <div class="lk-visual" id="lkVisualDrei3DblAccStaff"></div>
             <div class="lk-visual" id="lkVisualDrei3DblAcc"></div>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Zähle die Abstände wie bisher, das Doppelvorzeichen verschiebt den Ton um zwei Tasten. Dann tippe den Grundton ein und wähle die Art.</div>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Zähle die Abstände wie bisher, das Doppelvorzeichen verschiebt den Ton um zwei Tasten. Dann tippe den Grundton ein und wähle den Dreiklangstyp.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link')"><summary>Unsicher, wie Doppelvorzeichen heißen?</summary><div class="lk-ask-a">Doppelkreuz: Stammton + „isis“ (Cisis, Fisis). Doppel-Be: Stammton + „eses“ (Deses, Geses). Ausnahmen: Asas, Eses, Heses.</div></details>
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'drei2_basis')"><summary>Unsicher beim Zählen der Halbtonschritte?</summary><div class="lk-ask-a">Von Taste zu Taste zählen, schwarze Tasten mit, die Starttaste nicht: Von D bis Fis sind es Dis, E, F, Fis, also 4. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei2_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
@@ -5369,10 +5375,10 @@ const _lernkartenContent = {
         body: `<p><strong>Du kannst schon:</strong> Dreiklänge in Grundstellung benennen.</p>
             <p><strong>Jetzt lernst du:</strong> Umkehrungen erkennen. Ein Dreiklang lässt sich umstellen: Der unterste Ton wandert eine Oktave nach oben. So entstehen die <strong>1. Umkehrung</strong> (Terzton unten) und die <strong>2. Umkehrung</strong> (Quintton unten). <strong>Die Quarte verrät den Grundton: In jeder Umkehrung liegt zwischen zwei Tönen eine Quarte, und ihr oberer Ton ist der Grundton.</strong> Bei E–G–C ist G–C die Quarte, also Grundton C.</p>
             <div class="lk-contrast" id="lkContrastDrei4"></div>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle die Art. In den ersten Aufgaben stehen die Dreiklänge noch in Grundstellung, die Umkehrungen kommen nach und nach.</div>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle das Tongeschlecht. In den ersten Aufgaben stehen die Dreiklänge noch in Grundstellung, die Umkehrungen kommen nach und nach.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link')"><summary>Unsicher, wo die Quarte ist?</summary><div class="lk-ask-a">Bei einer Terz stehen beide Noten auf Linien oder beide in Zwischenräumen. Bei einer Quarte steht eine auf einer Linie, die andere in einem Zwischenraum.</div></details>
-                <details class="lk-ask" ontoggle="app._askToggled(this, 'drei3_basis')"><summary>Unsicher beim Benennen?</summary><div class="lk-ask-a">Grundton ins Feld, Art im Auswahlfeld. Die Art bestimmst du an den Terzen vom Grundton aus: 4 + 3 Dur, 3 + 4 Moll. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei3_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
+                <details class="lk-ask" ontoggle="app._askToggled(this, 'drei3_basis')"><summary>Unsicher beim Benennen?</summary><div class="lk-ask-a">Grundton ins Feld, Tongeschlecht im Auswahlfeld. Das Tongeschlecht bestimmst du an den Terzen vom Grundton aus: 4 + 3 Dur, 3 + 4 Moll. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei3_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
             </div>`,
         render() {
             const el = document.getElementById('lkContrastDrei4');
@@ -5397,7 +5403,7 @@ const _lernkartenContent = {
         },
         body: `<p><strong>Du kannst schon:</strong> Umkehrungen von Dreiklängen ohne Vorzeichen erkennen.</p>
             <p><strong>Jetzt lernst du:</strong> Umkehrungen mit Vorzeichen erkennen. <strong>Die Quarte findest du im Notensystem, an den Stammtönen:</strong> Gis–H–E: H–E ist die Quarte, ihr oberer Ton E ist der Grundton → E-Dur, 1. Umkehrung.</p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton mit Vorzeichen ein und wähle die Art.</div>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton mit Vorzeichen ein und wähle das Tongeschlecht.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'drei3_vorzeichen')"><summary>Unsicher, wie der Grundton geschrieben wird?</summary><div class="lk-ask-a">So, wie er notiert ist: Steht Cis da, heißt die Antwort „Cis“, nicht „Des“. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei3_vorzeichen', false); return false">Ausführlich nachlesen ›</a></div></details>
             </div>`
@@ -5415,7 +5421,7 @@ const _lernkartenContent = {
         },
         body: `<p><strong>Du kannst schon:</strong> Umkehrungen von Dur- und Moll-Dreiklängen erkennen.</p>
             <p><strong>Jetzt lernst du:</strong> Umkehrungen übermäßiger und verminderter Dreiklänge erkennen. <strong>Auch hier zeigt die Quarte den Grundton, und du findest sie im Notensystem: Eine Note der Quarte steht auf einer Linie, die andere in einem Zwischenraum.</strong> Die Halbtonschritte helfen hier nicht weiter.</p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle die Art.</div>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle den Dreiklangstyp.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'drei2_augmented')"><summary>Unsicher bei übermäßig und vermindert?</summary><div class="lk-ask-a">Übermäßig hat zweimal 4 Halbtonschritte (C, E, Gis), vermindert zweimal 3 (C, Es, Ges). <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei2_augmented', false); return false">Ausführlich nachlesen ›</a></div></details>
             </div>`
@@ -5433,7 +5439,7 @@ const _lernkartenContent = {
         },
         body: `<p><strong>Du kannst schon:</strong> Umkehrungen in allen vier Arten erkennen.</p>
             <p><strong>Jetzt lernst du:</strong> Umkehrungen in jeder Lage erkennen. Die Dreiklänge stehen jetzt auch tiefer oder höher, mit mehr Hilfslinien. <strong>Der tiefste Ton ist nicht immer der Grundton: Erst die Stellung über die Quarte bestimmen, dann den Grundton ablesen.</strong></p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle die Art.</div>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle den Dreiklangstyp.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'notentrainer:hilfslinien')"><summary>Unsicher bei Noten auf Hilfslinien?</summary><div class="lk-ask-a">Hilfslinien zählen wie normale Linien: unter dem System c' auf der 1., a auf der 2. Hilfslinie; darüber a'' auf der 1., c''' auf der 2. <a class="lk-ask-more" href="#" onclick="openCardFrame('notentrainer.html?lernkarte=hilfslinien'); return false">Ausführlich im Notentrainer ↗</a></div></details>
             </div>`
@@ -5450,8 +5456,8 @@ const _lernkartenContent = {
             nope: "Schau noch einmal auf die Reihenfolge oben."
         },
         body: `<p><strong>Du kannst schon:</strong> Umkehrungen in allen vier Arten und in jeder Lage erkennen.</p>
-            <p><strong>Jetzt lernst du:</strong> Umkehrungen ohne Hörbeispiel erkennen. Bisher konntest du den Dreiklang anhören, jetzt erkennst du die Stellung nur nach dem Notenbild. <strong>Immer in derselben Reihenfolge: Quarte suchen → Stellung → Grundton → beide Terzen vom Grundton aus zählen → Art.</strong></p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle die Art.</div>
+            <p><strong>Jetzt lernst du:</strong> Umkehrungen ohne Hörbeispiel erkennen. Bisher konntest du den Dreiklang anhören, jetzt erkennst du die Stellung nur nach dem Notenbild. <strong>Immer in derselben Reihenfolge: Quarte suchen → Stellung → Grundton → beide Terzen vom Grundton aus zählen → Dreiklangstyp.</strong></p>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle den Dreiklangstyp.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'drei4_basis')"><summary>Unsicher bei den Umkehrungen?</summary><div class="lk-ask-a">In jeder Umkehrung liegt eine Quarte. Ihr oberer Ton ist der Grundton. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei4_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
             </div>`
@@ -5469,7 +5475,7 @@ const _lernkartenContent = {
         },
         body: `<p><strong>Du kannst schon:</strong> Umkehrungen in allen vier Arten erkennen.</p>
             <p><strong>Jetzt lernst du:</strong> Umkehrungen mit Doppelvorzeichen erkennen. Vor dem Terzton oder dem Quintton kann ein Doppelvorzeichen stehen, auch in Umkehrungen. <strong>An der Methode ändert sich nichts: Such die Quarte im Notensystem, ihr oberer Ton ist der Grundton.</strong></p>
-            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle die Art.</div>
+            <div class="lk-task"><strong>Deine Aufgabe:</strong> Wähle die Stellung, tippe den Grundton ein und wähle den Dreiklangstyp.</div>
             <div class="lk-tip lk-tip-ask">
                 <details class="lk-ask" ontoggle="app._askToggled(this, 'drei3_doubleAccidentals')"><summary>Unsicher bei Doppelvorzeichen?</summary><div class="lk-ask-a">Ein Doppelvorzeichen verschiebt den Ton um zwei Tasten: Cisis wird wie C notiert und liegt auf der Taste D. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('drei3_doubleAccidentals', false); return false">Ausführlich nachlesen ›</a></div></details>
             </div>`
@@ -5922,12 +5928,10 @@ const _lernkartenContent = {
             setupInput() {
                 const inputCard = document.getElementById('inputCard');
                 const hsPanel = document.getElementById('hsPanel');
-                const wrapper = document.querySelector('.staff-and-hs-wrapper');
                 if (!inputCard) return;
 
                 // HS-Panel zurücksetzen
                 if (hsPanel) { hsPanel.classList.add('hidden'); hsPanel.innerHTML = ''; }
-                if (wrapper) wrapper.classList.remove('with-hs-panel');
 
                 // ---- Building Mode ----
                 if (this.buildingMode) {
@@ -5957,13 +5961,12 @@ const _lernkartenContent = {
                         </div>
                     `;
                 } else if (this.quickStartMode === 'aufsteiger') {
-                    // HS-Panel rechts neben Staff anzeigen
-                    if (hsPanel && wrapper) {
-                        wrapper.classList.add('with-hs-panel');
+                    // Terz-Felder neben dem Notensystem (oben die obere Terz, wie im Notenbild)
+                    if (hsPanel) {
                         hsPanel.classList.remove('hidden');
                         hsPanel.innerHTML = `
                             <div>
-                                <label class="hs-row-label">HS Terzton→Quintton</label>
+                                <label class="hs-row-label" for="hsSelect2">obere Terz</label>
                                 <select id="hsSelect2" class="hs-select">
                                     <option value="">Wählen...</option>
                                     <option value="3">3 HS</option>
@@ -5971,7 +5974,7 @@ const _lernkartenContent = {
                                 </select>
                             </div>
                             <div>
-                                <label class="hs-row-label">HS Grundton→Terzton</label>
+                                <label class="hs-row-label" for="hsSelect1">untere Terz</label>
                                 <select id="hsSelect1" class="hs-select">
                                     <option value="">Wählen...</option>
                                     <option value="3">3 HS</option>
@@ -5997,7 +6000,7 @@ const _lernkartenContent = {
                                 <input type="text" id="rootNoteInput" placeholder="z.B. C, Fis, As" autocomplete="off">
                             </div>
                             <div>
-                                <label>Art</label>
+                                <label>${this._artWort()}</label>
                                 <select id="chordTypeSelect">
                                     <option value="">Wählen...</option>
                                     ${typeOptions}
@@ -6027,7 +6030,7 @@ const _lernkartenContent = {
                                 <input type="text" id="rootNoteInput" placeholder="z.B. C, Fis" autocomplete="off">
                             </div>
                             <div>
-                                <label>Art</label>
+                                <label>${this._artWort()}</label>
                                 <select id="chordTypeSelect">
                                     <option value="">Wählen...</option>
                                     <option value="dur">Dur</option>
@@ -6051,8 +6054,7 @@ const _lernkartenContent = {
 
                     // HS-Panel neben Staff (wie Aufsteiger/Knoten 2)
                     // Dropdown-Optionen: Bei Umkehrungen auch Quarte(5)/Tritonus(6) möglich
-                    if (showHS && hsPanel && wrapper) {
-                        wrapper.classList.add('with-hs-panel');
+                    if (showHS && hsPanel) {
                         hsPanel.classList.remove('hidden');
                         const hsOpts = showInv
                             ? '<option value="">Wählen...</option><option value="3">3 HS</option><option value="4">4 HS</option><option value="5">5 HS</option><option value="6">6 HS</option>'
@@ -6060,7 +6062,7 @@ const _lernkartenContent = {
                         const initDisabled = showKB ? 'disabled' : '';
                         hsPanel.innerHTML = `
                             <div>
-                                <label class="hs-row-label" id="hsLabel2">HS Terzton→Quintton</label>
+                                <label class="hs-row-label" id="hsLabel2" for="semitones2Input">obere Terz</label>
                                 <div style="display:flex;align-items:center;gap:6px;">
                                     <select id="semitones2Input" class="hs-select" ${initDisabled}>
                                         ${hsOpts}
@@ -6069,7 +6071,7 @@ const _lernkartenContent = {
                                 </div>
                             </div>
                             <div>
-                                <label class="hs-row-label" id="hsLabel1">HS Grundton→Terzton</label>
+                                <label class="hs-row-label" id="hsLabel1" for="semitones1Input">untere Terz</label>
                                 <div style="display:flex;align-items:center;gap:6px;">
                                     <select id="semitones1Input" class="hs-select" ${initDisabled}>
                                         ${hsOpts}
@@ -6111,7 +6113,7 @@ const _lernkartenContent = {
                                 </div>
                             </div>
                             <div>
-                                <label>Art</label>
+                                <label>${this._artWort()}</label>
                                 <div style="display:flex;align-items:center;gap:6px;">
                                     <select id="chordTypeSelect" ${chordDisabled}>
                                         <option value="">Wählen...</option>
@@ -6908,6 +6910,30 @@ const _lernkartenContent = {
                 return sel ? sel.value : '';
             },
 
+            // Terz-Felder: Die beiden Notenköpfe der zuletzt angetippten Terz färben (1 = untere, 2 = obere, null = nichts).
+            // Reihenfolge der Köpfe im SVG = Grundton, Terzton, Quintton (drawStaff zeichnet sie so, harmonisch wie melodisch).
+            _paintTerz() {
+                const heads = [...document.querySelectorAll('#staffContainer svg ellipse')].slice(0, 3);
+                if (heads.length < 3) return;
+                const lit = this.quickStartMode === 'aufsteiger' || this.settings.showSemitones ? this._terzLit : null;
+                heads.forEach((e, i) => e.classList.toggle('terz-lit', lit === 1 ? i <= 1 : lit === 2 ? i >= 1 : false));
+            },
+            // Hör-Knopf in den leeren Rand links vom Schlüssel (das SVG hat dort 80 Einheiten Platz, bei jedem Maßstab)
+            _placeAudio() {
+                const svg = document.querySelector('#staffContainer svg'), audio = document.getElementById('audioControls');
+                const row = svg && svg.closest('.staff-row');
+                if (!svg || !audio || !row) return;
+                audio.style.left = (svg.getBoundingClientRect().left - row.getBoundingClientRect().left + 2) + 'px';
+            },
+            // Wort für Dur/Moll bzw. alle vier Dreiklangstypen (Begriffsliste, Sebo 8.12.2026): „Tongeschlecht“, solange nur
+            // Dur und Moll vorkommen, „Dreiklangstyp“, sobald übermäßig/vermindert dabei sind. form: nom/akk/am/welch, sonst ohne Artikel
+            _artWort(form, opts) {
+                const o = opts || (typeof quickStart !== 'undefined' && quickStart.isActive && quickStart.currentOptions) || [];
+                const typ = o.includes('augmented') || o.includes('augdim');
+                const w = typ ? 'Dreiklangstyp' : 'Tongeschlecht';
+                return { nom: (typ ? 'der ' : 'das ') + w, akk: (typ ? 'den ' : 'das ') + w, am: 'Am ' + w, welch: (typ ? 'Welcher ' : 'Welches ') + w }[form] || w;
+            },
+
             // Free-Mode HS-Panel Labels aktualisieren (Notennamen bei Umkehrungen)
             updateHSPanel() {
                 if (!this.currentChord || this.quickStartMode) return;
@@ -6920,12 +6946,12 @@ const _lernkartenContent = {
                     const n1 = this.currentChord.note1.name;
                     const n2 = this.currentChord.note2.name;
                     const n3 = this.currentChord.note3.name;
-                    label1.textContent = `HS ${n1}→${n2}`;
-                    label2.textContent = `HS ${n2}→${n3}`;
+                    label1.textContent = `${n1} → ${n2}`;
+                    label2.textContent = `${n2} → ${n3}`;
                 } else {
                     // Grundstellung: Standard-Bezeichnung
-                    label1.textContent = 'HS Grundton→Terzton';
-                    label2.textContent = 'HS Terzton→Quintton';
+                    label1.textContent = 'untere Terz';
+                    label2.textContent = 'obere Terz';
                 }
             },
 
@@ -6958,6 +6984,7 @@ const _lernkartenContent = {
                     inversion: null,
                     allCorrect: false
                 };
+                this._terzLit = null;   // neuer Dreiklang: keine Terz gefärbt
 
                 // Free-Mode: Eingabefelder zurücksetzen
                 if (!this.quickStartMode) {
@@ -7000,7 +7027,7 @@ const _lernkartenContent = {
                         if (this._drei2Art && !artSel && hsPanel) {
                             hsPanel.insertAdjacentHTML('beforeend', `
                             <div>
-                                <label class="hs-row-label">Art</label>
+                                <label class="hs-row-label" for="artSelect">Tongeschlecht</label>
                                 <select id="artSelect" class="hs-select">
                                     <option value="">Wählen...</option>
                                     <option value="dur">Dur</option>
@@ -7536,9 +7563,9 @@ const _lernkartenContent = {
                     if (this._drei2Case) {
                         quickStart.showTaskInstruction(this._drei2CaseInstruction());
                     } else if (this._drei2Art) {
-                        quickStart.showTaskInstruction('Wie viele Halbtonschritte liegen zwischen den Tönen? Wähle die Zahlen und die Art aus.');
+                        quickStart.showTaskInstruction('Zähle die Halbtonschritte der unteren und der oberen Terz. Dann bestimme das Tongeschlecht: Dur oder Moll.');
                     } else {
-                        quickStart.showTaskInstruction('Wie viele Halbtonschritte liegen zwischen den Tönen? Wähle die Zahlen aus.');
+                        quickStart.showTaskInstruction('Zähle die Halbtonschritte der unteren und der oberen Terz.');
                     }
                     // Nach bestandener Probe die Regel-Frage, nach den Fällen die Muster-Karte
                     const r2a = quickStart.isActive ? this._rule2a : null;
@@ -7548,19 +7575,19 @@ const _lernkartenContent = {
                         this.showLernkarte(which === 'probe' ? 'drei2_basis_frage' : 'basis', false, true);
                     }
                 } else if (this.quickStartMode === 'profi') {
-                    quickStart.showTaskInstruction('Welcher Dreiklang ist das? Bestimme Grundton und Art.');
+                    quickStart.showTaskInstruction(`Welcher Dreiklang ist das? Bestimme Grundton und ${this._artWort()}.`);
                 } else if (this.quickStartMode === 'meister') {
-                    quickStart.showTaskInstruction('Welcher Dreiklang in welcher Stellung? Bestimme Stellung, Grundton und Art.');
+                    quickStart.showTaskInstruction(`Welcher Dreiklang in welcher Stellung? Bestimme Stellung, Grundton und ${this._artWort()}.`);
                 } else {
                     // Free Mode
                     if (this.settings.requireKeyboard) {
                         quickStart.showTaskInstruction('Welche Töne gehören zum Dreiklang? Klicke die 3 richtigen Tasten.');
                     } else if (this.settings.showSemitones) {
-                        quickStart.showTaskInstruction('Wie viele Halbtonschritte liegen zwischen den Tönen? Wähle die HS-Zahlen.');
+                        quickStart.showTaskInstruction('Zähle die Halbtonschritte der unteren und der oberen Terz.');
                     } else if (this.settings.includeInversions) {
-                        quickStart.showTaskInstruction('Welcher Dreiklang in welcher Stellung? Bestimme Stellung, Grundton und Art.');
+                        quickStart.showTaskInstruction(`Welcher Dreiklang in welcher Stellung? Bestimme Stellung, Grundton und ${this._artWort()}.`);
                     } else {
-                        quickStart.showTaskInstruction('Welcher Dreiklang ist das? Bestimme Grundton und Art.');
+                        quickStart.showTaskInstruction(`Welcher Dreiklang ist das? Bestimme Grundton und ${this._artWort()}.`);
                     }
                 }
 
@@ -7803,7 +7830,7 @@ const _lernkartenContent = {
 
             drawStaff() {
                 // Building-Mode Router (skip wenn von _drawBuildingStaff aufgerufen)
-                if (this.buildingMode && !this._skipBuildingRouter) { this._drawBuildingStaff(); return; }
+                if (this.buildingMode && !this._skipBuildingRouter) { this._drawBuildingStaff(); this._placeAudio(); return; }
 
                 const note1 = this.currentChord.note1;
                 const note2 = this.currentChord.note2;
@@ -8150,6 +8177,8 @@ const _lernkartenContent = {
                 svg += '</svg>';
                 
                 document.getElementById('staffContainer').innerHTML = svg;
+                this._paintTerz();
+                this._placeAudio();
             },
 
             renderKeyboard() {
@@ -8543,7 +8572,7 @@ const _lernkartenContent = {
             // Aufgabenstellung im Fall: Art wird genannt, gezählt werden nur die HS
             _drei2CaseInstruction() {
                 const cc = this.currentChord;
-                return `Das ist ${this._drei2ChordName(cc.rootNote, cc.type)}. Wie viele Halbtonschritte liegen zwischen den Tönen? Wähle die Zahlen aus.`;
+                return `Das ist ${this._drei2ChordName(cc.rootNote, cc.type)}. Zähle die Halbtonschritte der unteren und der oberen Terz.`;
             },
 
             // Regel-Frage („Welche Regel hast du angewendet?“): Antwort markieren, dann
@@ -9053,7 +9082,7 @@ const _lernkartenContent = {
                             this.drawStaff(); // Brackets erscheinen
 
                             // Aufgabenstellung aktualisieren
-                            quickStart.showTaskInstruction('Wie viele Halbtonschritte liegen zwischen den Tönen? Wähle die HS-Zahlen.');
+                            quickStart.showTaskInstruction('Zähle die Halbtonschritte der unteren und der oberen Terz.');
 
                             feedbackEl.classList.remove('hidden');
                             feedbackEl.className = 'feedback correct';
@@ -9114,8 +9143,8 @@ const _lernkartenContent = {
 
                         // Aufgabenstellung aktualisieren
                         quickStart.showTaskInstruction(this.settings.includeInversions
-                            ? 'Welcher Dreiklang in welcher Stellung? Bestimme Stellung, Grundton und Art.'
-                            : 'Welcher Dreiklang ist das? Bestimme Grundton und Art.');
+                            ? `Welcher Dreiklang in welcher Stellung? Bestimme Stellung, Grundton und ${this._artWort()}.`
+                            : `Welcher Dreiklang ist das? Bestimme Grundton und ${this._artWort()}.`);
 
                         feedbackEl.classList.remove('hidden');
                         feedbackEl.className = 'feedback correct';
@@ -9238,8 +9267,8 @@ const _lernkartenContent = {
 
                         // Aufgabenstellung aktualisieren
                         quickStart.showTaskInstruction(this.settings.includeInversions
-                            ? 'Welcher Dreiklang in welcher Stellung? Bestimme Stellung, Grundton und Art.'
-                            : 'Welcher Dreiklang ist das? Bestimme Grundton und Art.');
+                            ? `Welcher Dreiklang in welcher Stellung? Bestimme Stellung, Grundton und ${this._artWort()}.`
+                            : `Welcher Dreiklang ist das? Bestimme Grundton und ${this._artWort()}.`);
 
                         feedbackEl.classList.remove('hidden');
                         feedbackEl.className = 'feedback correct';
@@ -9263,7 +9292,7 @@ const _lernkartenContent = {
                 if (!userChordType) {
                     feedbackEl.classList.remove('hidden');
                     feedbackEl.className = 'feedback incorrect';
-                    feedbackEl.textContent = '✗ Bitte wähle die Art des Dreiklangs!';
+                    feedbackEl.textContent = `✗ Bitte wähle ${this._artWort('akk')}!`;
                     setTimeout(() => feedbackEl.classList.add('hidden'), 3000);
                     return;
                 }
@@ -9447,7 +9476,7 @@ const _lernkartenContent = {
                         feedbackParts.push(`Stellung: ${inversionCorrectFree ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
                     }
                     feedbackParts.push(`Grundton: ${rootNoteCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
-                    feedbackParts.push(`Art: ${typeCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
+                    feedbackParts.push(`${this._artWort()}: ${typeCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
 
                     feedbackEl.classList.remove('hidden');
                     feedbackEl.className = 'feedback incorrect';
@@ -9611,7 +9640,7 @@ const _lernkartenContent = {
                     if (!val1 || !val2 || (artSel && !artVal)) {
                         feedbackEl.classList.remove('hidden');
                         feedbackEl.className = 'feedback incorrect';
-                        feedbackEl.textContent = artSel ? '✗ Bitte wähle beide Halbtonschritte und die Art aus!' : '✗ Bitte wähle beide Halbtonschritte aus!';
+                        feedbackEl.textContent = artSel ? '✗ Bitte wähle beide Halbtonschritte und das Tongeschlecht aus!' : '✗ Bitte wähle beide Halbtonschritte aus!';
                         setTimeout(() => feedbackEl.classList.add('hidden'), 3000);
                         return;
                     }
@@ -9694,9 +9723,9 @@ const _lernkartenContent = {
                         }, 3000);
                     } else {
                         const feedbackParts = [];
-                        feedbackParts.push(`Grundton→Terzton: ${hs1Correct ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
-                        feedbackParts.push(`Terzton→Quintton: ${hs2Correct ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
-                        if (artSel) feedbackParts.push(`Art: ${artCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
+                        feedbackParts.push(`untere Terz: ${hs1Correct ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
+                        feedbackParts.push(`obere Terz: ${hs2Correct ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
+                        if (artSel) feedbackParts.push(`Tongeschlecht: ${artCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
                         feedbackEl.classList.remove('hidden');
                         feedbackEl.className = 'feedback incorrect';
                         feedbackEl.innerHTML = `⚠️ <strong>Prüfe nochmal:</strong><br>${feedbackParts.join('<br>')}`;
@@ -9725,7 +9754,7 @@ const _lernkartenContent = {
                     if (!rootVal || !typeVal) {
                         feedbackEl.classList.remove('hidden');
                         feedbackEl.className = 'feedback incorrect';
-                        feedbackEl.textContent = '✗ Bitte Grundton eingeben und Art wählen!';
+                        feedbackEl.textContent = `✗ Bitte Grundton eingeben und ${this._artWort()} wählen!`;
                         setTimeout(() => feedbackEl.classList.add('hidden'), 3000);
                         return;
                     }
@@ -9771,7 +9800,7 @@ const _lernkartenContent = {
                     } else {
                         const feedbackParts = [];
                         feedbackParts.push(`Grundton: ${rootCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
-                        feedbackParts.push(`Art: ${typeCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
+                        feedbackParts.push(`${this._artWort()}: ${typeCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
                         feedbackEl.classList.remove('hidden');
                         feedbackEl.className = 'feedback incorrect';
                         feedbackEl.innerHTML = `⚠️ <strong>Prüfe nochmal:</strong><br>${feedbackParts.join('<br>')}`;
@@ -9809,7 +9838,7 @@ const _lernkartenContent = {
                     if (!rootVal || !typeVal) {
                         feedbackEl.classList.remove('hidden');
                         feedbackEl.className = 'feedback incorrect';
-                        feedbackEl.textContent = '✗ Bitte Grundton eingeben und Art wählen!';
+                        feedbackEl.textContent = `✗ Bitte Grundton eingeben und ${this._artWort()} wählen!`;
                         setTimeout(() => feedbackEl.classList.add('hidden'), 3000);
                         return;
                     }
@@ -9860,7 +9889,7 @@ const _lernkartenContent = {
                         const feedbackParts = [];
                         feedbackParts.push(`Stellung: ${inversionCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
                         feedbackParts.push(`Grundton: ${rootCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
-                        feedbackParts.push(`Art: ${typeCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
+                        feedbackParts.push(`${this._artWort()}: ${typeCorrect ? '<span style="color:#22c55e;">✓</span>' : '<span style="color:#ef4444;">✗</span>'}`);
                         feedbackEl.classList.remove('hidden');
                         feedbackEl.className = 'feedback incorrect';
                         feedbackEl.innerHTML = `⚠️ <strong>Prüfe nochmal:</strong><br>${feedbackParts.join('<br>')}`;
@@ -10118,6 +10147,20 @@ Gerät:
             if (e.key !== 'Escape') return;
             const m = document.getElementById('feedbackModal');
             if (m && m.classList.contains('active')) app.closeFeedback();
+        });
+        // Terz-Felder: Antippen (Tablet) oder Fokus (Tastatur) eines Felds färbt die beiden Notenköpfe seiner Terz
+        document.addEventListener('DOMContentLoaded', () => {
+            const panel = document.getElementById('hsPanel');
+            if (!panel) return;
+            const pick = e => {
+                const el = e.target && e.target.closest ? e.target.closest('select.hs-select') : null;
+                if (!el) return;
+                const t = /^(hsSelect|semitones)1/.test(el.id) ? 1 : /^(hsSelect|semitones)2/.test(el.id) ? 2 : null;
+                if (t) { app._terzLit = t; app._paintTerz(); }
+            };
+            panel.addEventListener('pointerdown', pick, true);
+            panel.addEventListener('focusin', pick);
+            window.addEventListener('resize', () => app._placeAudio());
         });
         // Account-Komponente: Speicher-Status-Icon aktivieren + nach Login Fortschritt neu laden
         // (account.js ist defer im Head → steht erst bei DOMContentLoaded bereit)
