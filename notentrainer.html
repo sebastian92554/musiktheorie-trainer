@@ -2679,10 +2679,10 @@
                 const open = c.mode === 'tastatur' && ['stamm', 'hilf', 'taste'].includes(choice) && kinds.some(k => k === 'taste');
                 const why = choice === 'vz' && !two.some(x => x.acc) ? (one ? 'Die Note hat kein Vorzeichen.' : 'Die Noten haben keine Vorzeichen.')
                     : choice === 'hilf' && !two.some(x => x.ledger) ? (one ? 'Die Note steht nicht auf Hilfslinien.' : 'Die Noten stehen nicht auf Hilfslinien.') : '';
-                if (open) rel = `${X[choice]} kann es gelegen haben.`;
-                else if (hits === 2) rel = `${X[choice]} lag es tatsächlich.`;
-                else if (hits) rel = `${X[choice]} lag es zum Teil.`;
-                else rel = why ? `${X[choice]} lag es nicht: ${why}` : `${X[choice]} lag es nicht.`;
+                if (open) rel = `Es kann ${X[choice].replace(/^./, m => m.toLowerCase())} gelegen haben.`;
+                else if (hits === 2) rel = `Es lag tatsächlich ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
+                else if (hits) rel = `Es lag zum Teil ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
+                else rel = why ? `Es lag nicht ${X[choice].replace(/^./, m => m.toLowerCase())}: ${why}` : `Es lag nicht ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
             }
             const gap = / nicht[.:]| zum Teil\./.test(rel);
             const cmp = common(two, c, one);
@@ -3037,14 +3037,14 @@
                 const no = comp.filter(k => !hits(k));
                 const named = ks => andList(ks.map((k, i) => i ? X[k].charAt(0).toLowerCase() + X[k].slice(1) : X[k]));
                 const rel = [];
-                if (yes.length) rel.push(`${named(yes)} lag es tatsächlich.`);
-                if (some.length) rel.push(`${named(some)} lag es ${yes.length ? '' : 'nur '}zum Teil.`);
+                if (yes.length) rel.push(`Es lag tatsächlich ${named(yes).replace(/^./, m => m.toLowerCase())}.`);
+                if (some.length) rel.push(`Es lag ${yes.length ? '' : 'nur '}zum Teil ${named(some).replace(/^./, m => m.toLowerCase())}.`);
                 // Nicht getroffen: mit konkretem Grund, wenn das Bild ihn hergibt; sonst begründet die Schlussfolgerung das „nicht“
                 const why = k => k === 'vz' && !xs.some(x => x.acc) ? (xs.length === 1 ? 'Die Note hatte kein Vorzeichen.' : 'Die Noten deiner Fehler hatten keine Vorzeichen.')
                     : k === 'hilf' && !xs.some(x => x.ledger) ? (xs.length === 1 ? 'Die Note stand nicht auf Hilfslinien.' : 'Die Noten deiner Fehler standen nicht auf Hilfslinien.') : '';
                 const noPlain = no.filter(k => !why(k));
-                if (noPlain.length) rel.push(`${named(noPlain)} lag es nicht.`);
-                no.filter(k => why(k)).forEach(k => rel.push(`${X[k]} lag es nicht: ${why(k)}`));
+                if (noPlain.length) rel.push(`Es lag nicht ${named(noPlain).replace(/^./, m => m.toLowerCase())}.`);
+                no.filter(k => why(k)).forEach(k => rel.push(`Es lag nicht ${X[k].replace(/^./, m => m.toLowerCase())}: ${why(k)}`));
                 // „Verklickt“ bleibt unkommentiert (Ursache kann das Gerät sein); es zählt nur im Tracking.
                 // Klaffen Vermutung und Fehler auseinander, leitet „Auffällig ist jedoch:“ zur Schlussfolgerung über.
                 const gap = some.length || no.length;
@@ -6786,12 +6786,16 @@
                 if (lagenMode && this.validationState.noteInput === null) {
                     const dd = document.getElementById('octaveDropdown');
                     typedOct = this._typedOctave(this.normalizeOctaveNotation(userInput));
-                    if (!(dd && dd.value) && !typedOct) {
+                    // Widerspruch zwischen Auswahlfeld und Strichen: ebenfalls nur ein Hinweis, der Schüler entscheidet sich
+                    const clash = !!(dd && dd.value && typedOct && typedOct !== dd.value);
+                    if ((!(dd && dd.value) && !typedOct) || clash) {
                         const strokes = !!dd && Array.from(dd.options).some(o => /gestrichen|kontra/.test(o.value));
-                        feedbackEl.textContent = 'Die Lage fehlt. Wähle sie im Auswahlfeld' + (strokes ? " oder tippe sie mit Strichen, zum Beispiel c' oder c''." : '.');
+                        feedbackEl.textContent = clash
+                            ? `Im Auswahlfeld steht „${OCTAVE_LABELS[dd.value] || dd.value}“, deine Striche sagen „${OCTAVE_LABELS[typedOct] || typedOct}“. Entscheide dich für eine Lage.`
+                            : 'Die Lage fehlt. Wähle sie im Auswahlfeld' + (strokes ? " oder tippe sie mit Strichen, zum Beispiel c' oder c''." : '.');
                         feedbackEl.className = 'feedback incorrect';
                         feedbackEl.classList.remove('hidden');
-                        setTimeout(() => { feedbackEl.classList.add('hidden'); }, 3500);
+                        setTimeout(() => { feedbackEl.classList.add('hidden'); }, 4000);
                         if (dd) dd.focus();
                         return;
                     }

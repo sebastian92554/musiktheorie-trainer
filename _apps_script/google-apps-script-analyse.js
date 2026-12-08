@@ -1137,7 +1137,7 @@ function runAnalyse() {
   gfSA.forEach(({ s, e, p }) => {
     if (p.phase !== 'choice' || p.reply === undefined) return;
     const r = String(p.reply || '');
-    inc(rc, /tatsächlich/.test(r) ? 'tatsächlich' : /zum Teil/.test(r) ? 'zum Teil' : /kann es gelegen/.test(r) ? 'kann' : / lag es nicht/.test(r) ? 'nicht' : 'ohne Urteil');
+    inc(rc, /tatsächlich/.test(r) ? 'tatsächlich' : /zum Teil/.test(r) ? 'zum Teil' : /kann (es |.* )gelegen haben/.test(r) ? 'kann' : /lag (es )?nicht/.test(r) ? 'nicht' : 'ohne Urteil');
     smp.push([e.ts, s.trainer + ' · ' + p.subskill + ' · ' + p.choice + ' / ' + p.observed + ' · ' + (p.ans || []).join(' | '), r]);
   });
   push('  Urteile', Object.keys(rc).map(k => k + ' ' + rc[k]).join(' | ') || '(noch keine)');

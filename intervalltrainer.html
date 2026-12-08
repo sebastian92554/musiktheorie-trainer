@@ -2330,6 +2330,11 @@
                         || [6, 'Von C bis A sind es C, D, E, F, G, A, also sechs Stufen, eine Sexte.'];   // Endbildschirm: alle drei Beispielgrößen unter den Fehlern → ohne Rückfall brach choose() ab (17.11.2026)
                     add('Unsicher beim Abzählen der Stufen?', `Zähle beide Töne mit und jede Linie und jeden Zwischenraum zwischen den beiden Tönen: ${ex[1]}`, 'int1_basis');
                     if (c.opts.includes('extended') || c.opts.includes('erweitert') || k === 'oktave') add('Unsicher beim Zählen über die Oktave?', 'Zähle einfach weiter: Von C bis zum übernächsten E sind es zehn Stufen, eine Dezime.', 'int1_extended');
+                    // Freitext (1b/1c): Schreibweise als Hilfe, hier darf sie stehen (Sebo 8.12.2026) – die Rückmeldung nennt sie nicht
+                    if (c.opts.includes('nohelp')) {
+                        if (c.opts.includes('extended') || c.opts.includes('erweitert')) add('Unsicher beim Schreiben der großen Intervalle?', 'So schreibt man sie: None (9), Dezime (10), Undezime (11), Duodezime (12). Alle enden auf „-ime“, nur die None nicht.', 'int1_extended');
+                        else add('Unsicher beim Schreiben der Intervallnamen?', 'So schreibt man sie: Prime, Sekunde, Terz, Quarte, Quinte, Sexte, Septime, Oktave.', 'int1_basis');
+                    }
                     if (anyAcc && c.mode !== 'bilden_tast' && c.mode !== 'bilden_staff') add('Ändert ein Vorzeichen das Rahmenintervall?', 'Nein. Das Rahmenintervall hängt nur an den Stammtönen: F–C und F–Cis sind beide Quinten.');
                 }
                 if (k === 'ht' || k === 'fein' || (k === 'tasten' && c.mode === 'ht')) {
@@ -2500,11 +2505,11 @@
                 const why = choice !== 'vz' || c.mode === 'bilden_staff' ? ''
                     : noAccIn(two) ? 'Die Töne haben keine Vorzeichen.' : kinds.every(k => k === 'rahmen') ? 'Vorzeichen ändern am Rahmenintervall nichts.' : '';
                 // Halbtonschritte: Zählen, Tastensuche und Vorzeichen lassen sich nicht trennen → nur „kann“
-                if (why) rel = `${X[choice]} lag es nicht: ${why}`;
-                else if (hits && kinds.every(k => k === 'ht')) rel = `${X[choice]} kann es gelegen haben.`;
-                else if (hits === 2) rel = `${X[choice]} lag es tatsächlich.`;
-                else if (hits) rel = `${X[choice]} lag es zum Teil.`;
-                else rel = `${X[choice]} lag es nicht.`;
+                if (why) rel = `Es lag nicht ${X[choice].replace(/^./, m => m.toLowerCase())}: ${why}`;
+                else if (hits && kinds.every(k => k === 'ht')) rel = `Es kann ${X[choice].replace(/^./, m => m.toLowerCase())} gelegen haben.`;
+                else if (hits === 2) rel = `Es lag tatsächlich ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
+                else if (hits) rel = `Es lag zum Teil ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
+                else rel = `Es lag nicht ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
             }
             const gap = / nicht[.:]| zum Teil\./.test(rel);
             const cmp = common(two, c, one);
@@ -2881,11 +2886,11 @@
                 const named = ks => { const a = ks.map((k, i) => i ? X[k].charAt(0).toLowerCase() + X[k].slice(1) : X[k]); return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; };
                 const rel = [];
                 // Halbtonschritte: Zählen, Tastensuche und Vorzeichen lassen sich nicht trennen → nur „kann“
-                if (yes.length) rel.push(top === 'ht' ? `${named(yes)} kann es gelegen haben.` : `${named(yes)} lag es tatsächlich.`);
-                if (some.length) rel.push(`${named(some)} lag es ${yes.length ? '' : 'nur '}zum Teil.`);
+                if (yes.length) rel.push(top === 'ht' ? `Es kann ${named(yes).replace(/^./, m => m.toLowerCase())} gelegen haben.` : `Es lag tatsächlich ${named(yes).replace(/^./, m => m.toLowerCase())}.`);
+                if (some.length) rel.push(`Es lag ${yes.length ? '' : 'nur '}zum Teil ${named(some).replace(/^./, m => m.toLowerCase())}.`);
                 const noPlain = no.filter(k => !why(k));
-                if (noPlain.length) rel.push(`${named(noPlain)} lag es nicht.`);
-                no.filter(k => why(k)).forEach(k => rel.push(`${X[k]} lag es nicht: ${why(k)}`));
+                if (noPlain.length) rel.push(`Es lag nicht ${named(noPlain).replace(/^./, m => m.toLowerCase())}.`);
+                no.filter(k => why(k)).forEach(k => rel.push(`Es lag nicht ${X[k].replace(/^./, m => m.toLowerCase())}: ${why(k)}`));
                 // „Verklickt“ bleibt unkommentiert (Ursache kann das Gerät sein); es zählt nur im Tracking.
                 // Klaffen Vermutung und Fehler auseinander, leitet „Auffällig ist jedoch:“ zur Schlussfolgerung über.
                 const gap = some.length || no.length;
@@ -6368,6 +6373,7 @@
                         <div class="lk-tip lk-tip-ask">
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'int1_basis')"><summary>Unsicher beim Zählen über die Oktave hinaus?</summary><div class="lk-ask-a">Zähle bis zur Oktave und dann weiter: Von C bis zum übernächsten E sind es C, D, E, F, G, A, H, C, D, E, also 10 Stufen: eine Dezime. <a class="lk-ask-more" href="#" onclick="app.showLernkarte('int1_basis', false); return false">Ausführlich nachlesen ›</a></div></details>
                             <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link')"><summary>Unsicher, ob Oktave plus Terz 10 oder 11 ist?</summary><div class="lk-ask-a">10. Der Oktavton zählt nur einmal: Er ist Stufe 8 und zugleich der Anfang der Terz darüber. Darum nicht 8 + 3 rechnen, sondern weiterzählen: 9, 10.</div></details>
+                            <details class="lk-ask" ontoggle="app._askToggled(this, 'ohne_link_2')"><summary>Unsicher beim Schreiben der großen Intervalle?</summary><div class="lk-ask-a">So schreibt man sie: None (9), Dezime (10), Undezime (11), Duodezime (12). Alle enden auf „-ime“, nur die None nicht.</div></details>
                         </div>`
                 },
                 'nohelp': {

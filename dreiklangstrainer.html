@@ -2580,11 +2580,11 @@
                 const why = choice === 'vz' && !accIn(two) ? 'Die Töne haben keine Vorzeichen.'
                     : choice === 'hilf' && c.mode === 'finden' && !kinds.includes('tonhilf') ? (one ? 'Der fehlende Ton steht nicht auf Hilfslinien.' : 'Die fehlenden Töne stehen nicht auf Hilfslinien.') : '';
                 // Töne finden: Lesen und Tastensuche lassen sich nicht trennen → nur „kann“
-                if (why) rel = `${X[choice]} lag es nicht: ${why}`;
-                else if (hits && (choice === 'lesen' || choice === 'tasten')) rel = `${X[choice]} kann es gelegen haben.`;
-                else if (hits === 2) rel = `${X[choice]} lag es tatsächlich.`;
-                else if (hits) rel = `${X[choice]} lag es zum Teil.`;
-                else rel = `${X[choice]} lag es nicht.`;
+                if (why) rel = `Es lag nicht ${X[choice].replace(/^./, m => m.toLowerCase())}: ${why}`;
+                else if (hits && (choice === 'lesen' || choice === 'tasten')) rel = `Es kann ${X[choice].replace(/^./, m => m.toLowerCase())} gelegen haben.`;
+                else if (hits === 2) rel = `Es lag tatsächlich ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
+                else if (hits) rel = `Es lag zum Teil ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
+                else rel = `Es lag nicht ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
             }
             const gap = / nicht[.:]| zum Teil\./.test(rel);
             const cmp = common(two, c, one);
@@ -2974,12 +2974,12 @@
                 const rel = [];
                 // Töne finden: Lesen und Tastensuche lassen sich nicht trennen → nur „kann“
                 const kann = yes.filter(k => k === 'lesen' || k === 'tasten'), sure = yes.filter(k => !kann.includes(k));
-                if (sure.length) rel.push(`${named(sure)} lag es tatsächlich.`);
-                if (kann.length) rel.push(`${named(kann)} kann es gelegen haben.`);
-                if (some.length) rel.push(`${named(some)} lag es ${yes.length ? '' : 'nur '}zum Teil.`);
+                if (sure.length) rel.push(`Es lag tatsächlich ${named(sure).replace(/^./, m => m.toLowerCase())}.`);
+                if (kann.length) rel.push(`Es kann ${named(kann).replace(/^./, m => m.toLowerCase())} gelegen haben.`);
+                if (some.length) rel.push(`Es lag ${yes.length ? '' : 'nur '}zum Teil ${named(some).replace(/^./, m => m.toLowerCase())}.`);
                 const noPlain = no.filter(k => !why(k));
-                if (noPlain.length) rel.push(`${named(noPlain)} lag es nicht.`);
-                no.filter(k => why(k)).forEach(k => rel.push(`${X[k]} lag es nicht: ${why(k)}`));
+                if (noPlain.length) rel.push(`Es lag nicht ${named(noPlain).replace(/^./, m => m.toLowerCase())}.`);
+                no.filter(k => why(k)).forEach(k => rel.push(`Es lag nicht ${X[k].replace(/^./, m => m.toLowerCase())}: ${why(k)}`));
                 // „Verklickt“ bleibt unkommentiert (Ursache kann das Gerät sein); es zählt nur im Tracking.
                 // Klaffen Vermutung und Fehler auseinander, leitet „Auffällig ist jedoch:“ zur Schlussfolgerung über.
                 const gap = some.length || no.length;

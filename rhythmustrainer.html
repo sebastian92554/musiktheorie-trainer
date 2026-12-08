@@ -2568,11 +2568,11 @@
                 const hits = two.filter(x => (FITS[x.kind] || []).includes(choice)).length;
                 const why = choice === 'punkt' && !two.some(x => x.dot) ? (one ? 'In der Aufgabe gibt es keine punktierte Note.' : 'In beiden Aufgaben gibt es keine punktierte Note.') : '';
                 // Nicht trennbare Ursachen (Summe, Taktart, Silbe, Lücke, Diktat) → nur „kann“
-                if (why) rel = `${X[choice]} lag es nicht: ${why}`;
-                else if (hits && kinds.every(k => OPEN.includes(k))) rel = `${X[choice]} kann es gelegen haben.`;
-                else if (hits === 2) rel = `${X[choice]} lag es tatsächlich.`;
-                else if (hits) rel = `${X[choice]} lag es zum Teil.`;
-                else rel = `${X[choice]} lag es nicht.`;
+                if (why) rel = `Es lag nicht ${X[choice].replace(/^./, m => m.toLowerCase())}: ${why}`;
+                else if (hits && kinds.every(k => OPEN.includes(k))) rel = `Es kann ${X[choice].replace(/^./, m => m.toLowerCase())} gelegen haben.`;
+                else if (hits === 2) rel = `Es lag tatsächlich ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
+                else if (hits) rel = `Es lag zum Teil ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
+                else rel = `Es lag nicht ${X[choice].replace(/^./, m => m.toLowerCase())}.`;
             }
             const gap = / nicht[.:]| zum Teil\./.test(rel);
             const cmp = common(two, c, one);
@@ -3011,11 +3011,11 @@
                 const named = ks => { const a = ks.map((k, i) => i ? X[k].charAt(0).toLowerCase() + X[k].slice(1) : X[k]); return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; };
                 const rel = [];
                 // Nicht trennbare Ursachen (OPEN: Summe, Taktart, Silbe, Lücke, Diktat) → nur „kann“
-                if (yes.length) rel.push(OPEN.includes(top) ? `${named(yes)} kann es gelegen haben.` : `${named(yes)} lag es tatsächlich.`);
-                if (some.length) rel.push(`${named(some)} lag es ${yes.length ? '' : 'nur '}zum Teil.`);
+                if (yes.length) rel.push(OPEN.includes(top) ? `Es kann ${named(yes).replace(/^./, m => m.toLowerCase())} gelegen haben.` : `Es lag tatsächlich ${named(yes).replace(/^./, m => m.toLowerCase())}.`);
+                if (some.length) rel.push(`Es lag ${yes.length ? '' : 'nur '}zum Teil ${named(some).replace(/^./, m => m.toLowerCase())}.`);
                 const noPlain = no.filter(k => !why(k));
-                if (noPlain.length) rel.push(`${named(noPlain)} lag es nicht.`);
-                no.filter(k => why(k)).forEach(k => rel.push(`${X[k]} lag es nicht: ${why(k)}`));
+                if (noPlain.length) rel.push(`Es lag nicht ${named(noPlain).replace(/^./, m => m.toLowerCase())}.`);
+                no.filter(k => why(k)).forEach(k => rel.push(`Es lag nicht ${X[k].replace(/^./, m => m.toLowerCase())}: ${why(k)}`));
                 // „Verklickt“ bleibt unkommentiert (Ursache kann das Gerät sein); es zählt nur im Tracking.
                 // Klaffen Vermutung und Fehler auseinander, leitet „Auffällig ist jedoch:“ zur Schlussfolgerung über.
                 const gap = some.length || no.length;
