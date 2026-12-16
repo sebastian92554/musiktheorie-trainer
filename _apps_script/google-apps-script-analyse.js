@@ -1359,18 +1359,64 @@ function runAnalyse() {
   gtab.clearContents();
   gtab.getRange(1, 1, gfOut.length, 2).setValues(gfOut);
 
-  // Schulsession_Analyse (Schulstunden-Marker → kontextualisierte Mini-Auswertung)
-  const schOut = _buildSchoolSession(sessions);
-  let stab = ss.getSheetByName('Schulsession_Analyse');
-  if (!stab) stab = ss.insertSheet('Schulsession_Analyse');
-  stab.clearContents();
-  if (schOut.length) stab.getRange(1, 1, schOut.length, 2).setValues(schOut);
+  // Schulsession_Analyse wird seit 16.12.2026 nicht mehr geschrieben (Sebo nutzt die Schulsession-Marker aus
+  // _admin.html nicht; Reiter School_Sessions, Schulsession_Analyse und Formularantworten gelöscht, siehe
+  // cleanupAlteReiter). _buildSchoolSession bleibt als Funktion erhalten, _loadSchoolSessions liefert ohne Reiter [].
 
   // Daily_Aggregates: pro Tag ein eingefrorener Aggregat-Snapshot.
   // Heute + gestern bleiben fluide (werden bei jedem Lauf überschrieben),
   // alles davor wird einmalig geschrieben und nie wieder angefasst.
   // Voraussetzung für den Heartbeat-Cleanup-Trigger (nach >30 Tagen).
   _runDailyAggregates(sessions.filter(s => s.segment !== 'monitor'));
+  _runAuswertungTab();
+}
+
+// Reiter „Auswertung“ (seit 16.12.2026, Sebo): Datum, Aufrufe und aktive Aufrufe je Tag aus Daily_Aggregates
+// (Formel, läuft immer mit) und daneben ein Liniendiagramm für den Blick auf die Entwicklung. Idempotent: legt
+// Reiter, Kopf, Formel und Diagramm nur an, wenn sie fehlen; eigene Änderungen am Diagramm bleiben erhalten.
+function _runAuswertungTab() {
+  const ss = _ss();
+  let tab = ss.getSheetByName('Auswertung');
+  if (!tab) { tab = ss.insertSheet('Auswertung', 0); }
+  const head = ['Datum', 'Aufrufe', 'Aktive Aufrufe'];
+  if (String(tab.getRange(1, 1).getValue() || '') !== head[0]) {
+    tab.getRange(1, 1, 1, 3).setValues([head]).setFontWeight('bold');
+    tab.setFrozenRows(1);
+    tab.setColumnWidth(1, 110); tab.setColumnWidth(2, 90); tab.setColumnWidth(3, 120);
+  }
+  // Spalten in Daily_Aggregates: A = date, C = sessions_total, AH = sessions_aktiv (34. Spalte)
+  const col = n => { let t = ''; while (n > 0) { const r = (n - 1) % 26; t = String.fromCharCode(65 + r) + t; n = Math.floor((n - 1) / 26); } return t; };
+  const cTotal = col(DAILY_HEADERS.indexOf('sessions_total') + 1), cAktiv = col(DAILY_HEADERS.indexOf('sessions_aktiv') + 1);
+  const formula = '=QUERY(Daily_Aggregates!A2:' + cAktiv + ', "select A, ' + cTotal + ', ' + cAktiv + ' where A is not null order by A", 0)';
+  if (tab.getRange(2, 1).getFormula() !== formula) tab.getRange(2, 1).setFormula(formula);
+  tab.getRange('A2:A1000').setNumberFormat('yyyy-mm-dd');
+  if (!tab.getCharts().length) {
+    const chart = tab.newChart()
+      .setChartType(Charts.ChartType.LINE)
+      .addRange(tab.getRange('A1:C1000'))
+      .setPosition(2, 5, 0, 0)
+      .setOption('title', 'Aufrufe pro Tag')
+      .setOption('legend', { position: 'bottom' })
+      .setOption('useFirstRowAsHeaders', true)
+      .setOption('width', 900).setOption('height', 380)
+      .setOption('series', { 0: { color: '#94a3b8' }, 1: { color: '#334155' } })
+      .setOption('vAxis', { minValue: 0 })
+      .build();
+    tab.insertChart(chart);
+  }
+}
+
+// Einmalig manuell ausführen (16.12.2026, Sebo): Reiter aus dem ungenutzten Schulsession-System und die alten
+// Formularantworten löschen. Idempotent; ein mit einem Formular verknüpfter Reiter lässt sich erst nach dem
+// Trennen des Formulars löschen – dann steht es im Log.
+function cleanupAlteReiter() {
+  const ss = _ss();
+  ['School_Sessions', 'Schulsession_Analyse', 'Formularantworten'].forEach(name => {
+    const sh = ss.getSheetByName(name);
+    if (!sh) { Logger.log(name + ': nicht vorhanden'); return; }
+    try { ss.deleteSheet(sh); Logger.log(name + ': gelöscht'); }
+    catch (e) { Logger.log(name + ': nicht gelöscht – ' + e.message); }
+  });
 }
 
 /** GF_Analyse: Schwäche-Matrix, Schwierigkeitsprofil, Muster, Korrelation,
