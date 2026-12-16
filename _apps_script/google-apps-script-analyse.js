@@ -1724,11 +1724,15 @@ function installAnalyseTrigger() {
 //  median_dur_engaged_s | median_quizzes_per_active
 //  n_help_nudge | n_help_nudge_followed
 //  n_wq_shown | n_wq_choice | n_wq_outcome | n_wq_outcome_ok | n_help_open | n_tip_open | n_wq_error  (seit 14.11.2026)
+//  sessions_aktiv  (seit 16.12.2026: Aufrufe mit mindestens einem quiz_start – die Näherung für „aktive Nutzer am Tag“,
+//                   da es keine Gerätekennung gibt; Trainerwechsel und Neuladen zählen doppelt)
 //
 // Beim Erweitern der Spalten: Ist der Tab schmaler als DAILY_HEADERS, ergänzt
 // _runDailyAggregates die Kopfzeile selbst (seit 14.11.2026). Neue Spalten nur
-// hinten anhängen. Eingefrorene Tage werden nie neu geschrieben, historische
-// Zeilen bleiben in neuen Spalten also leer.
+// hinten anhängen. Eingefrorene Tage werden nie neu geschrieben; nur die in
+// DAILY_NACHTRAG genannten Spalten werden bei eingefrorenen Tagen einmalig
+// nachgetragen, solange die Zelle leer ist (seit 16.12.2026) – die übrigen
+// historischen Zellen bleiben, wie sie eingefroren wurden.
 
 const DAILY_HEADERS = ['date', 'frozen', 'sessions_total', 'sessions_organik',
   'sessions_klassenraum', 'cat_abgeschlossen', 'cat_abgebrochen_aktiv',
@@ -1738,7 +1742,10 @@ const DAILY_HEADERS = ['date', 'frozen', 'sessions_total', 'sessions_organik',
   'devices_mobile', 'devices_other', 'top_trainer', 'top_trainer_n',
   'median_dur_engaged_s', 'median_quizzes_per_active',
   'n_help_nudge', 'n_help_nudge_followed',
-  'n_wq_shown', 'n_wq_choice', 'n_wq_outcome', 'n_wq_outcome_ok', 'n_help_open', 'n_tip_open', 'n_wq_error'];
+  'n_wq_shown', 'n_wq_choice', 'n_wq_outcome', 'n_wq_outcome_ok', 'n_help_open', 'n_tip_open', 'n_wq_error',
+  'sessions_aktiv'];
+// Spalten, die bei schon eingefrorenen Tagen nachgetragen werden dürfen (nur wenn die Zelle leer ist)
+const DAILY_NACHTRAG = ['sessions_aktiv'];
 
 function _runDailyAggregates(sessions) {
   const ss = _ss();
@@ -1765,7 +1772,7 @@ function _runDailyAggregates(sessions) {
       const raw = vals[i][0];
       const date = (raw instanceof Date) ? _ymd(raw.getTime()) : String(raw || '');
       const isFrozen = String(vals[i][1] || '') === 'yes';
-      if (date) existing[date] = { row: i + 1, frozen: isFrozen };
+      if (date) existing[date] = { row: i + 1, frozen: isFrozen, vals: vals[i] };
     }
   }
 
@@ -1814,12 +1821,20 @@ function _runDailyAggregates(sessions) {
     delete allDays[d];
   });
 
-  let frozenAdded = 0, fluidAdded = 0, fluidUpdated = 0, frozenTransitioned = 0;
+  let frozenAdded = 0, fluidAdded = 0, fluidUpdated = 0, frozenTransitioned = 0, backfilled = 0;
   Object.keys(allDays).sort().forEach(d => {
     const isFluid = !!fluidDays[d];
     const ex = existing[d];
-    // Bereits eingefroren und nicht mehr fluide → unverändert lassen
-    if (ex && ex.frozen && !isFluid) return;
+    // Bereits eingefroren und nicht mehr fluide → unverändert lassen; Ausnahme: leere Zellen in DAILY_NACHTRAG-Spalten
+    if (ex && ex.frozen && !isFluid) {
+      const missing = DAILY_NACHTRAG.map(h => DAILY_HEADERS.indexOf(h)).filter(c => c >= 0 && (ex.vals[c] === undefined || ex.vals[c] === ''));
+      if (missing.length) {
+        const row = _dailyAggregateRow(d, sessByDate[d] || [], eventsByDate[d] || [], false);
+        missing.forEach(c => tab.getRange(ex.row, c + 1).setValue(row[c]));
+        backfilled++;
+      }
+      return;
+    }
 
     const row = _dailyAggregateRow(d, sessByDate[d] || [], eventsByDate[d] || [], isFluid);
 
@@ -1838,7 +1853,8 @@ function _runDailyAggregates(sessions) {
 
   Logger.log('Daily_Aggregates: ' + frozenAdded + ' neue eingefrorene Tage, ' +
     frozenTransitioned + ' Tage von fluid → frozen, ' +
-    fluidAdded + ' neue fluide Tage, ' + fluidUpdated + ' fluide Tage überschrieben');
+    fluidAdded + ' neue fluide Tage, ' + fluidUpdated + ' fluide Tage überschrieben, ' +
+    backfilled + ' eingefrorene Tage nachgetragen (' + DAILY_NACHTRAG.join(', ') + ')');
 }
 
 // Einmalig manuell ausführen, um bestehende Duplikate im Daily_Aggregates-Tab
@@ -1976,6 +1992,7 @@ function _dailyAggregateRow(date, daySessions, dayEvents, isFluid) {
     evN('help_nudge'), evN('help_nudge_followed'),
     wqN('shown'), wqN('choice'), wqN('outcome'),
     dayEvents.filter(e => e.eventType === 'self_assess' && (e.payload || {}).phase === 'outcome' && (e.payload || {}).ok).length,
-    evN('help_open'), evN('tip_open'), evN('wq_error')
+    evN('help_open'), evN('tip_open'), evN('wq_error'),
+    daySessions.filter(s => s.hasQS).length   // sessions_aktiv
   ];
 }
