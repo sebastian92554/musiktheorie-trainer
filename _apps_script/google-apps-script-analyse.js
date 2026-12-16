@@ -1384,11 +1384,18 @@ function _runAuswertungTab() {
     tab.setFrozenRows(1);
     tab.setColumnWidth(1, 110); tab.setColumnWidth(2, 90); tab.setColumnWidth(3, 120);
   }
-  // Spalten in Daily_Aggregates: A = date, C = sessions_total, AH = sessions_aktiv (34. Spalte)
-  const col = n => { let t = ''; while (n > 0) { const r = (n - 1) % 26; t = String.fromCharCode(65 + r) + t; n = Math.floor((n - 1) / 26); } return t; };
-  const cTotal = col(DAILY_HEADERS.indexOf('sessions_total') + 1), cAktiv = col(DAILY_HEADERS.indexOf('sessions_aktiv') + 1);
-  const formula = '=QUERY(Daily_Aggregates!A2:' + cAktiv + ', "select A, ' + cTotal + ', ' + cAktiv + ' where A is not null order by A", 0)';
-  if (tab.getRange(2, 1).getFormula() !== formula) tab.getRange(2, 1).setFormula(formula);
+  // Werte statt QUERY-Formel (die lieferte im Sheet #ERROR!, obwohl dieselbe Abfrage über gviz lief): bei jedem
+  // Lauf aus Daily_Aggregates neu geschrieben, Reihenfolge nach Datum.
+  const src = ss.getSheetByName('Daily_Aggregates');
+  if (!src) return;
+  const vals = src.getDataRange().getValues();
+  const hdr = vals[0] || [], iT = hdr.indexOf('sessions_total'), iA = hdr.indexOf('sessions_aktiv');
+  const num = v => (v === '' || v === null || v === undefined) ? '' : Number(v);
+  const rows = vals.slice(1).filter(r => r[0]).map(r => [r[0] instanceof Date ? r[0] : new Date(String(r[0])), num(r[iT]), iA >= 0 ? num(r[iA]) : ''])
+    .filter(r => !isNaN(r[0].getTime())).sort((a, b) => a[0] - b[0]);
+  const old = Math.max(tab.getLastRow() - 1, 0);
+  if (old) tab.getRange(2, 1, old, 3).clearContent();
+  if (rows.length) tab.getRange(2, 1, rows.length, 3).setValues(rows);
   tab.getRange('A2:A1000').setNumberFormat('yyyy-mm-dd');
   if (!tab.getCharts().length) {
     const chart = tab.newChart()
@@ -1411,7 +1418,7 @@ function _runAuswertungTab() {
 // Trennen des Formulars löschen – dann steht es im Log.
 function cleanupAlteReiter() {
   const ss = _ss();
-  ['School_Sessions', 'Schulsession_Analyse', 'Formularantworten'].forEach(name => {
+  ['School_Sessions', 'Schulsession_Analyse', 'Formularantworten', 'Formularantworten 1'].forEach(name => {
     const sh = ss.getSheetByName(name);
     if (!sh) { Logger.log(name + ': nicht vorhanden'); return; }
     try { ss.deleteSheet(sh); Logger.log(name + ': gelöscht'); }
