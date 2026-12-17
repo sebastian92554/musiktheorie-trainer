@@ -850,7 +850,7 @@
         function readProgress(t) {
             try {
                 const p = JSON.parse(localStorage.getItem(t.store) || 'null');
-                if (!p || (p.timestamp && Date.now() - p.timestamp > 24 * 60 * 60 * 1000)) return null;
+                if (!p || (p.timestamp && Date.now() - p.timestamp > 24 * 60 * 60 * 1000 && !(window.Account && Account.isLoggedIn()))) return null;   // Ablauf nur anonym
                 return p;
             } catch (e) { return null; }
         }
@@ -978,7 +978,7 @@
         renderLernstand();
         window.addEventListener('pageshow', renderLernstand);      // zurück aus einem Trainer (Browser-Cache)
         window.addEventListener('storage', renderLernstand);
-        document.addEventListener('DOMContentLoaded', () => { if (window.Account) Account.onSync = renderLernstand; });   // nach Anmelden/Abmelden (account.js lädt den Server-Stand; defer → erst bei DOMContentLoaded da)
+        document.addEventListener('DOMContentLoaded', () => { if (window.Account) { Account.onSync = renderLernstand; renderLernstand(); } });   // nach Anmelden/Abmelden (account.js lädt den Server-Stand; defer → erst bei DOMContentLoaded da; erneut rendern, weil der erste Lauf die Anmeldung noch nicht kannte)
     </script>
 </body>
 </html>

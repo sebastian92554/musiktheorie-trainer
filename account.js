@@ -9,10 +9,15 @@
  *
  * Modell:
  *  - Anonym: Fortschritt nur lokal (localStorage, 24-h-Ablauf pro Trainer).
- *  - Account: Server = Quelle der Wahrheit. login überschreibt lokal (Server gewinnt),
- *    register seedet den Account aus dem aktuellen lokalen Stand.
- *  - Kein Token-System: Passwort wird in sessionStorage gehalten und bei jedem
- *    Schreib-/Lesezugriff mitgesendet (über HTTPS unbedenklich, Schulgeräte gewollt).
+ *  - Account: login führt Server- und lokalen Stand zusammen (seit 17.12.2026; vorher „Server gewinnt“ –
+ *    wer abgemeldet geübt hatte, verlor das Geübte beim Anmelden). Hat das Gerät Fortschritt, der nicht im
+ *    Konto ist, fragt das UI vorher („Übernehmen“ / „Nur Konto laden“ – auf Schulgeräten kann er von jemand
+ *    anderem sein). register seedet den Account aus dem aktuellen lokalen Stand.
+ *  - Kein Token-System: Passwort wird in der Sitzung gehalten und bei jedem Schreib-/Lesezugriff mitgesendet
+ *    (über HTTPS unbedenklich). Sitzung: „Angemeldet bleiben“ (Standard, eigene Geräte) → localStorage, bleibt
+ *    bis zum Abmelden; abgehakt (Schulgeräte) → sessionStorage, endet mit dem Tab, dazu Idle-Logout nach 30 Min.
+ *    Vorher lag die Sitzung immer im sessionStorage: Jeder neue Tab war abgemeldet, der Stand wirkte „nicht
+ *    gespeichert“ (Rückmeldung einer Nutzerin, 17.12.2026).
  */
 (function (global) {
   'use strict';
@@ -28,20 +33,23 @@
     'rhythmustrainer_skilltree_v2'
   ];
 
-  var SESSION_KEY = 'account_session'; // sessionStorage: {username, password}
+  var SESSION_KEY = 'account_session'; // {username, password, remember} – localStorage (remember) oder sessionStorage
+  var DAY_MS = 24 * 60 * 60 * 1000;    // Ablauf des anonymen Stands (wie loadProgress in den Trainern)
 
   // ---------- intern: Session ----------
 
   function _session() {
-    try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); }
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || 'null'); }
     catch (e) { return null; }
   }
-  function _setSession(username, password) {
-    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ username: username, password: password })); }
+  function _setSession(username, password, remember) {
+    _clearSession();
+    try { (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify({ username: username, password: password, remember: !!remember })); }
     catch (e) {}
   }
   function _clearSession() {
     try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
   }
 
   // ---------- intern: Bundle (alle 5 Keys) ----------
@@ -57,18 +65,89 @@
     return bundle;
   }
 
-  // Schreibt ein Bundle (JSON-String oder Objekt) zurück in localStorage.
+  function _parse(v) {
+    try { var o = (typeof v === 'string') ? JSON.parse(v) : v; return (o && typeof o === 'object') ? o : null; }
+    catch (e) { return null; }
+  }
+  function _lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  // Ein Trainer-Stand ist { timestamp, <level>: { mastered: [], attempts: {}, scores: {} }, … } (alle fünf gleich).
+  function _isLevel(v) { return !!v && typeof v === 'object' && !Array.isArray(v) && (Array.isArray(v.mastered) || !!v.scores); }
+  function _fresh(p) { return !(p.timestamp && Date.now() - p.timestamp > DAY_MS); }
+  // timestamp = jetzt: Ein Server-Stand, der älter als 24 h ist, gälte sonst in loadProgress als abgelaufen und würde
+  // beim nächsten Laden durch einen leeren ersetzt – und der leere dann ins Konto gespeichert.
+  function _stampNow(str) {
+    var o = _parse(str); if (!o) return str;
+    o.timestamp = Date.now();
+    return JSON.stringify(o);
+  }
+
+  // Schreibt ein Bundle (JSON-String oder Objekt) zurück in localStorage – Server = Quelle der Wahrheit: Trainer, die
+  // das Konto nicht kennt, werden lokal geleert (sonst käme fremder Stand eines Schulgeräts mit dem nächsten save ins Konto).
   function _restoreBundle(data) {
-    var bundle;
-    try { bundle = (typeof data === 'string') ? JSON.parse(data) : data; }
-    catch (e) { bundle = null; }
-    if (!bundle || typeof bundle !== 'object') return;
+    var bundle = _parse(data);
+    if (!bundle) return;
     for (var i = 0; i < PROGRESS_KEYS.length; i++) {
       var key = PROGRESS_KEYS[i];
       if (bundle[key] != null) {
-        try { localStorage.setItem(key, bundle[key]); } catch (e) {}
+        try { localStorage.setItem(key, _stampNow(bundle[key])); } catch (e) {}
+      } else {
+        try { localStorage.removeItem(key); } catch (e) {}
       }
     }
+  }
+
+  // Zusammenführen je Trainer: gemeisterte Übungen vereinigt, Sterne (scores) und attempts je Übung das Maximum,
+  // sonstige Felder lokal vor Server. a = Server, b = lokal.
+  function _mergeProgress(a, b) {
+    var out = {}, k;
+    for (k in a) out[k] = a[k];
+    for (k in b) {
+      if (!(k in out)) { out[k] = b[k]; continue; }
+      if (_isLevel(out[k]) && _isLevel(b[k])) {
+        var la = out[k], lb = b[k], m = (la.mastered || []).slice();
+        (lb.mastered || []).forEach(function (id) { if (m.indexOf(id) < 0) m.push(id); });
+        var merged = {}, f;
+        for (f in la) merged[f] = la[f];
+        for (f in lb) merged[f] = lb[f];
+        merged.mastered = m;
+        ['scores', 'attempts'].forEach(function (field) {
+          var sa = la[field] || {}, sb = lb[field] || {}, o = {}, id;
+          for (id in sa) o[id] = sa[id];
+          for (id in sb) o[id] = (typeof o[id] === 'number' && typeof sb[id] === 'number') ? Math.max(o[id], sb[id]) : sb[id];
+          merged[field] = o;
+        });
+        out[k] = merged;
+      } else if (k !== 'timestamp') {
+        out[k] = b[k];
+      }
+    }
+    return out;
+  }
+  // Gemeisterte Übungen im (frischen) lokalen Stand, die der Server-Stand nicht hat – Grundlage für die Rückfrage.
+  function _localExtra(serverData) {
+    var server = _parse(serverData) || {}, n = 0;
+    PROGRESS_KEYS.forEach(function (key) {
+      var lo = _parse(_lsGet(key)); if (!lo || !_fresh(lo)) return;
+      var so = _parse(server[key]) || {};
+      for (var lv in lo) {
+        if (!_isLevel(lo[lv])) continue;
+        var sm = (_isLevel(so[lv]) && so[lv].mastered) || [];
+        (lo[lv].mastered || []).forEach(function (id) { if (sm.indexOf(id) < 0) n++; });
+      }
+    });
+    return n;
+  }
+  // Server-Stand und frischen lokalen Stand zusammenführen und in localStorage schreiben (timestamp = jetzt).
+  function _mergeBundle(serverData) {
+    var server = _parse(serverData) || {};
+    PROGRESS_KEYS.forEach(function (key) {
+      var so = _parse(server[key]), lo = _parse(_lsGet(key));
+      if (lo && !_fresh(lo)) lo = null;
+      var out = (so && lo) ? _mergeProgress(so, lo) : (so || lo);
+      if (!out) return;
+      out.timestamp = Date.now();
+      try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) {}
+    });
   }
 
   // Leert alle Fortschritts-Keys (Logout → sauberes Gerät für den Nächsten).
@@ -103,23 +182,33 @@
 
     // Registrieren: aktuellen lokalen Stand als Startdaten hochladen.
     // Erfolg → { ok:true, recovery_code:'XXXX-XXXX-XXXX' } (Code dem Nutzer EINMAL zeigen!).
-    register: function (username, password) {
+    // opts.remember: Sitzung bleibt über den Tab hinaus (localStorage), siehe Kopf.
+    register: function (username, password, opts) {
+      opts = opts || {};
       return _post({ action: 'register', username: username, password: password, data: _gatherBundle() })
         .then(function (r) {
-          if (r && r.ok) _setSession(username, password);
+          if (r && r.ok) _setSession(username, password, opts.remember);
           return r;
         });
     },
 
-    // Login: Server gewinnt → lokalen Stand mit Server-Stand überschreiben.
-    login: function (username, password) {
+    // Login: Server- und lokalen Stand zusammenführen (seit 17.12.2026; vorher „Server gewinnt“). Hat das Gerät
+    // gemeisterte Übungen, die nicht im Konto sind, entscheidet opts.decide(anzahl) → Promise<boolean> (Rückfrage im UI);
+    // ohne decide wird zusammengeführt. false → nur Konto laden (_restoreBundle). Der zusammengeführte Stand geht
+    // sofort ins Konto, sonst gewänne beim nächsten Login wieder der alte Server-Stand.
+    login: function (username, password, opts) {
+      opts = opts || {};
       return _post({ action: 'login', username: username, password: password })
         .then(function (r) {
-          if (r && r.ok) {
-            _restoreBundle(r.data);
-            _setSession(username, password);
-          }
-          return r;
+          if (!(r && r.ok)) return r;
+          var extra = _localExtra(r.data);
+          var decide = (extra > 0 && typeof opts.decide === 'function') ? opts.decide(extra) : Promise.resolve(extra > 0);
+          return decide.then(function (merge) {
+            if (merge) _mergeBundle(r.data); else _restoreBundle(r.data);
+            _setSession(username, password, opts.remember);
+            var upload = merge ? Account.save().catch(function () { return null; }) : Promise.resolve();
+            return upload.then(function () { return r; });
+          });
         });
     },
 
@@ -219,6 +308,9 @@
 .acc-modal p.sub{margin:0 0 1rem;color:#64748b;font-size:.88rem}
 .acc-modal label{display:block;font-size:.82rem;font-weight:600;margin:.75rem 0 .25rem}
 .acc-modal input{width:100%;padding:.6rem .7rem;border:1px solid #cbd5e1;border-radius:9px;font:inherit;box-sizing:border-box}
+.acc-modal label.acc-check{display:flex;align-items:center;gap:.5rem;font-size:.88rem;font-weight:500;margin:.9rem 0 0;cursor:pointer}
+.acc-check input{width:auto;margin:0;accent-color:#334155}
+.acc-check-hint{margin:.2rem 0 0 1.55rem;font-size:.78rem;color:#64748b;line-height:1.4}
 .acc-actions{display:flex;gap:.6rem;margin-top:1.25rem}
 .acc-actions button{flex:1}
 .acc-btn{font:inherit;font-weight:600;border:none;border-radius:9px;padding:.6rem 1.1rem;cursor:pointer;background:#334155;color:#fff}
@@ -263,6 +355,8 @@
     <input id="acc-reg-user" autocomplete="off" placeholder="z. B. NotenNinja">
     <label>Passwort</label>
     <input id="acc-reg-pw" type="password" autocomplete="new-password">
+    <label class="acc-check"><input type="checkbox" id="acc-reg-remember" checked> Angemeldet bleiben</label>
+    <p class="acc-check-hint">Auf einem Schulgerät oder fremden Gerät: Häkchen weg, dann endet die Anmeldung mit dem Tab.</p>
     <div class="acc-msg" id="acc-reg-msg"></div>
     <div class="acc-actions">
       <button class="acc-btn ghost" data-acc="close">Abbrechen</button>
@@ -286,6 +380,8 @@
   <input id="acc-log-user" autocomplete="off">
   <label>Passwort</label>
   <input id="acc-log-pw" type="password" autocomplete="current-password">
+  <label class="acc-check"><input type="checkbox" id="acc-log-remember" checked> Angemeldet bleiben</label>
+  <p class="acc-check-hint">Auf einem Schulgerät oder fremden Gerät: Häkchen weg, dann endet die Anmeldung mit dem Tab.</p>
   <div style="margin-top:.6rem"><button class="acc-btn link" data-acc="open-reset">Passwort vergessen?</button></div>
   <div class="acc-msg" id="acc-log-msg"></div>
   <div class="acc-actions">
@@ -366,7 +462,7 @@
   <h3 id="acc-confirm-title"></h3>
   <p class="sub" id="acc-confirm-text" style="white-space:pre-line"></p>
   <div class="acc-actions">
-    <button class="acc-btn ghost" data-acc="close">Abbrechen</button>
+    <button class="acc-btn ghost" data-acc="close" id="acc-confirm-cancel">Abbrechen</button>
     <button class="acc-btn" data-acc="confirm-ok" id="acc-confirm-ok">OK</button>
   </div>
 </div></div>
@@ -406,13 +502,14 @@
   var _regKeep = false;   // Erfolgsfall öffnet das Fenster mit dem Code neu – kein Abbruch
   function _openRegister() { _openModal('acc-m-register'); _track('reg_open'); }
   // Allgemeiner Bestätigungsdialog im selben Look (z. B. „Fortschritt zurücksetzen“ in den Trainern).
-  // Account.confirm({ title, text, ok, danger }) → Promise<boolean>; Abbrechen, Escape und Tipp auf den Hintergrund lösen false aus.
+  // Account.confirm({ title, text, ok, cancel, danger }) → Promise<boolean>; Abbrechen, Escape und Tipp auf den Hintergrund lösen false aus.
   var _confirmResolve = null;
   Account.confirm = function (o) {
     o = o || {};
     _el('acc-confirm-title').textContent = o.title || '';
     _el('acc-confirm-text').textContent = o.text || '';
     var ok = _el('acc-confirm-ok'); ok.textContent = o.ok || 'OK'; ok.className = 'acc-btn' + (o.danger ? ' danger' : '');
+    _el('acc-confirm-cancel').textContent = o.cancel || 'Abbrechen';
     return new Promise(function (resolve) { _openModal('acc-m-confirm'); _confirmResolve = resolve; });
   };
   function _closeModals() {
@@ -454,7 +551,7 @@
     var u = _el('acc-reg-user').value.trim(), p = _el('acc-reg-pw').value;
     _setMsg('acc-reg-msg', '…', true);
     _busy = true;
-    Account.register(u, p).then(function (r) {
+    Account.register(u, p, { remember: _checked('acc-reg-remember') }).then(function (r) {
       _busy = false;
       if (r && r.ok) {
         _regKeep = true; _openModal('acc-m-register'); _regKeep = false;   // falls doch geschlossen: Fenster mit dem Code wieder zeigen
@@ -472,11 +569,25 @@
     var u = _el('acc-log-user').value.trim(), p = _el('acc-log-pw').value;
     _setMsg('acc-log-msg', '…', true);
     _busy = true;
-    Account.login(u, p).then(function (r) {
+    Account.login(u, p, { remember: _checked('acc-log-remember'), decide: _askMerge }).then(function (r) {
       _busy = false;
       if (r && r.ok) { _closeModals(); _renderBar(); _track('login'); if (typeof Account.onSync === 'function') Account.onSync('login'); }
       else { _setMsg('acc-log-msg', _errText(r), false); }
     }).catch(function () { _busy = false; _setMsg('acc-log-msg', 'Keine Verbindung zum Server.', false); });
+  }
+
+  function _checked(id) { var e = _el(id); return !!(e && e.checked); }
+  // Rückfrage vor dem Zusammenführen: Das Gerät hat gemeisterte Übungen, die nicht im Konto sind – eigenes Üben ohne
+  // Anmeldung oder, auf einem Schulgerät, jemand anderes. Während der Rückfrage ist _busy aus, sonst ließe sich der
+  // Dialog nicht schließen; Escape/Hintergrund = „Nur Konto laden“.
+  function _askMerge(extra) {
+    _busy = false;
+    return Account.confirm({
+      title: 'Fortschritt übernehmen?',
+      text: 'Auf diesem Gerät ' + (extra === 1 ? 'ist eine Übung gespeichert, die' : 'sind ' + extra + ' Übungen gespeichert, die') +
+        ' noch nicht in deinem Konto ' + (extra === 1 ? 'ist' : 'sind') + '. Soll das in dein Konto übernommen werden?\n\nHat hier jemand anderes geübt, wähle „Nur Konto laden“.',
+      ok: 'Übernehmen', cancel: 'Nur Konto laden'
+    }).then(function (ok) { _busy = true; return ok; });
   }
 
   function _doReset() {
@@ -574,12 +685,13 @@
     }
   }
 
-  // ---- Idle-Auto-Logout (Schulgeräte-Schutz) ----
+  // ---- Idle-Auto-Logout (Schulgeräte-Schutz; nicht bei „Angemeldet bleiben“ – dort ist das Gerät das eigene) ----
   var IDLE_MS = 30 * 60 * 1000; // 30 Minuten Inaktivität
   var _lastActivity = Date.now();
   function _markActivity() { _lastActivity = Date.now(); }
   function _idleCheck() {
-    if (Account.isLoggedIn() && (Date.now() - _lastActivity) > IDLE_MS) {
+    var s = _session();
+    if (s && !s.remember && (Date.now() - _lastActivity) > IDLE_MS) {
       Account.logout().then(function () {
         _renderBar();
         _toast('Wegen Inaktivität abgemeldet.');

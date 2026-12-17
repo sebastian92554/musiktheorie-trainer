@@ -3463,7 +3463,7 @@
                     try {
                         const parsed = JSON.parse(data);
                         // 24-h-Ablauf (einheitlich mit den anderen Trainern)
-                        if (parsed.timestamp && Date.now() - parsed.timestamp > 24 * 60 * 60 * 1000) {
+                        if (parsed.timestamp && Date.now() - parsed.timestamp > 24 * 60 * 60 * 1000 && !(window.Account && Account.isLoggedIn())) {   // Ablauf nur anonym; angemeldet hält das Konto den Stand
                             this.progress = this.createNewProgress();
                             this.saveProgress();
                             return;
@@ -3560,7 +3560,7 @@
             _otherMastered(code, level) {
                 try {
                     const p = JSON.parse(localStorage.getItem(REGISTER[code].store) || 'null');
-                    if (!p || (p.timestamp && Date.now() - p.timestamp > 24 * 60 * 60 * 1000)) return [];
+                    if (!p || (p.timestamp && Date.now() - p.timestamp > 24 * 60 * 60 * 1000 && !(window.Account && Account.isLoggedIn()))) return [];
                     return (p[level] && p[level].mastered) || [];
                 } catch (e) { return []; }
             },
