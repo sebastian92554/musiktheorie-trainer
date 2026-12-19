@@ -1,0 +1,6 @@
+# URLs ohne .html auf die kanonische Form (Canonical zeigt auf .html; Search Console führte beide, 19.12.2026)
+/notentrainer  /notentrainer.html  301
+/intervalltrainer  /intervalltrainer.html  301
+/dreiklangstrainer  /dreiklangstrainer.html  301
+/tonleitertrainer  /tonleitertrainer.html  301
+/rhythmustrainer  /rhythmustrainer.html  301

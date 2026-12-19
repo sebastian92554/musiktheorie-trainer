@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- SEO Meta Tags -->
-    <title>Tonleitertrainer Online - Dur- und Molltonleitern bestimmen | Schillerschule Hannover</title>
-    <meta name="description" content="Kostenloser Tonleitertrainer zum Lernen und Bestimmen von Dur- und Moll-Tonleitern. Mit Ganzton-/Halbtonschritten und Klaviatur. Perfekt für Musikunterricht.">
+    <title>Tonleitertrainer online – Dur- und Molltonleitern üben</title>
+    <meta name="description" content="Kostenloser Tonleitertrainer: Dur- und Moll-Tonleitern bestimmen und bilden, Halbtonschritte finden, Quintenzirkel lesen. Mit Tastatur und Hörbeispielen, für Musikunterricht und Selbststudium.">
     <meta name="keywords" content="Tonleitertrainer, Tonleitern lernen, Musiktheorie, Dur, Moll, Halbtonschritte, Online Tonleitertraining">
     <meta name="author" content="Schillerschule Hannover">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://www.schillerschule-hannover.de/tonleitertrainer/">
+    <meta property="og:url" content="https://musiktheorie-trainer.de/tonleitertrainer.html">
     <meta property="og:title" content="Tonleitertrainer Online - Tonleitern sicher erkennen">
     <meta property="og:description" content="Interaktiver Tonleitertrainer mit Halbtonschritten und Klaviatur. Kostenlos, DSGVO-konform und perfekt für den Musikunterricht.">
 
@@ -164,6 +164,14 @@
         }
 
         /* Skilltree Container: 900 px wie die Landing (Sebo 18.11.2026: die Trainer nähern sich der Landing an) */
+        /* Sektion „Was du hier lernst“ (19.12.2026): statischer Text unter dem Lernpfad für Suchmaschinen und Leser; Inhalt zwischen
+           den Markern LERNEN:START/END erzeugt _entwicklung/register_erzeugen.js --write aus den Knoten und Phrasen. */
+        .st-lernen h2 { font-size: 1.15rem; margin: 0 0 0.6rem; color: #1e293b; }
+        .st-lernen-intro { margin: 0 0 1.1rem; color: #334155; line-height: 1.55; }
+        .st-lernen-thema { padding: 0.75rem 0; border-top: 1px solid #e2e8f0; }
+        .st-lernen-thema h3 { font-size: 1rem; margin: 0 0 0.3rem; color: #1e293b; }
+        .st-lernen-thema p { margin: 0 0 0.35rem; color: #475569; line-height: 1.5; font-size: 0.95rem; }
+        .st-lernen-thema a { color: #0891b2; font-weight: 600; text-decoration: none; font-size: 0.95rem; }
         .skilltree-container {
             max-width: 900px;
             margin: 0 auto;
@@ -173,7 +181,7 @@
            Konto rechts als weiße Textlinks im Band (Sebo 17.11.2026: kein Konto-Banner vor dem Lernen). Das Band läuft über
            die Ränder von body und .level-screen (je 1rem) bis an den Fensterrand. */
         .site-header { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 1.6rem 1.5rem 1.4rem; text-align: center; position: relative; margin: -2rem -2rem 1.5rem; }
-        .site-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; color: #fff; }
+        .site-header h1, .site-header .band-title { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; color: #fff; }
         .site-header p { font-size: 1.05rem; opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 1.5; }
         .band-links { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); width: min(100%, 900px); display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; font-size: 0.8rem; }
         .band-links .st-home-link { color: #fff; opacity: 0.85; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
@@ -191,7 +199,7 @@
         .band-links .account-bar .acc-btn.coach-target { background: #334155; opacity: 1; padding: 0.15rem 0.55rem; border-radius: 999px; box-shadow: 0 0 0 4px rgba(51, 65, 85, 0.30); animation: helpNudgePulse 0.9s ease-in-out 3; }
         @media (max-width: 599px) {
             .site-header { padding: 2.2rem 1rem 1.2rem; }
-            .site-header h1 { font-size: 1.5rem; }
+            .site-header h1, .site-header .band-title { font-size: 1.5rem; }
             .site-header p { font-size: 0.9rem; }
         }
         /* Handy: zwei Zeilen für die Unterzeile reservieren – das Band bleibt auf Landing, Skilltree und Übung gleich hoch, auch wenn die Übungszeile umbricht (Sebo 19.11.2026) */
@@ -200,7 +208,7 @@
         @media (max-width: 768px) { .site-header { margin: -1.5rem -1.5rem 1.5rem; } }
         /* Trainerfarbe nur noch als Etikett und Akzent (Sebo 18./19.11.2026, Entwurf _entwicklung/mock_aktionsfarbe.html): Symbol
            aus index.html frei auf dem Band in heller Trainerfarbe; Aktionsfarbe ist das Slate der Landing. */
-        .site-header h1 { display: inline-flex; align-items: center; gap: 0.45em; }
+        .site-header h1, .site-header .band-title { display: inline-flex; align-items: center; gap: 0.45em; }
         .band-icon { color: #22d3ee; display: inline-flex; flex-shrink: 0; }
         .band-icon svg { width: 1.25em; height: 1.25em; }
         /* Übungsseite: dasselbe Band statt der weißen Kopfkarte (steht vor .container, damit es bis an den Fensterrand läuft);
@@ -1813,6 +1821,38 @@
                 <!-- Fortschritt -->
                 <div class="st-progress-info" id="stProgressInfo"></div>
             </div>
+            <!-- LERNEN:START -->
+            <!-- Erzeugt von _entwicklung/register_erzeugen.js --write (Sektion „Was du hier lernst“) – nicht von Hand ändern. -->
+            <section class="skilltree-card st-lernen">
+                <h2>Was du hier lernst</h2>
+                <p class="st-lernen-intro">Hier lernst du, Dur- und Molltonleitern zu verstehen, zu benennen und zu bauen: Ganzton und Halbton unterscheiden, die Halbtonschritte einer Tonleiter finden, Tonleitern nach dem Muster bauen und den Quintenzirkel lesen. Du solltest vorher Noten lesen und Intervalle bestimmen können.</p>
+                <div class="st-lernen-thema">
+                    <h3>1. Ganzton oder Halbton?</h3>
+                    <p>Hier übst du: Ganzton und Halbton unterscheiden und Abstände mit Vorzeichen bestimmen.</p>
+                    <a href="tonleitertrainer.html?knoten=ton1">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>2. Halbtonschritte finden</h3>
+                    <p>Hier übst du: die Halbtonschritte einer Tonleiter finden, Halbtonschritte als Stufenpaare angeben und Halbtonschritte in Tonleitern mit vielen Vorzeichen finden.</p>
+                    <a href="tonleitertrainer.html?knoten=ton2">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>3. Welche Tonleiter ist das?</h3>
+                    <p>Hier übst du: Dur und Moll unterscheiden, eine Tonleiter benennen und Tonleitern ohne markierte Halbtonschritte benennen.</p>
+                    <a href="tonleitertrainer.html?knoten=ton3">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>4. Tonleiter bilden</h3>
+                    <p>Hier übst du: eine Tonleiter auf der Tastatur bilden, eine Tonleiter ins Notensystem schreiben, Tonleitern mit vielen Vorzeichen auf der Tastatur bilden und Tonleitern mit vielen Vorzeichen schreiben.</p>
+                    <a href="tonleitertrainer.html?knoten=ton4">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>5. Quintenzirkel</h3>
+                    <p>Hier übst du: den Quintenzirkel lesen, die Mollparallele finden, die Vorzeichen einer Tonart ableiten, die enharmonisch gleiche Tonart finden, die Nachbarn einer Tonart im Zirkel finden und Tonleiterbeziehungen im Quintenzirkel finden.</p>
+                    <a href="tonleitertrainer.html?knoten=ton5">Zum Thema ›</a>
+                </div>
+            </section>
+            <!-- LERNEN:END -->
         </div>
     </div>
     <!-- ======================== SUCCESS SCREEN ======================== -->
@@ -1843,7 +1883,7 @@
                 Lernpfad
             </a>
         </div>
-        <h1><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><line x1="3" y1="9" x2="21" y2="9" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="3" y1="13" x2="21" y2="13" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="3" y1="17" x2="21" y2="17" stroke-width="1" stroke-linecap="round" fill="none"/><ellipse cx="6" cy="15" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 6 15)"/><ellipse cx="12" cy="13" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 13)"/><ellipse cx="18" cy="11" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 18 11)"/></g></svg></span><span id="appTitle">Tonleitertrainer</span></h1>
+        <div class="band-title"><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><line x1="3" y1="9" x2="21" y2="9" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="3" y1="13" x2="21" y2="13" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="3" y1="17" x2="21" y2="17" stroke-width="1" stroke-linecap="round" fill="none"/><ellipse cx="6" cy="15" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 6 15)"/><ellipse cx="12" cy="13" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 13)"/><ellipse cx="18" cy="11" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 18 11)"/></g></svg></span><span id="appTitle">Tonleitertrainer</span></div>
         <div class="header-exercise-info" id="headerExerciseInfo">
             <p class="band-sub"><span id="headerExerciseLabel"></span></p>
             <div class="header-exercise-task" id="headerExerciseTask"></div>
@@ -4296,7 +4336,7 @@
                             <span class="st-next-text"><span class="st-next-title">${phrase}</span><span class="st-next-sub">${subLine}</span></span>
                             <span class="st-next-go">Start</span>
                         </button>
-                        <div class="st-next-note">${this.topic ? 'Jede Übung erklärt zuerst kurz, dann löst du zehn Aufgaben. Unten siehst du, was sonst noch dazugehört.' : (first ? 'Du kannst auch unten eine andere Übung wählen.' : `Du hast ${totalMastered} von ${totalSubs} Übungen geschafft.`)}</div>`;
+                        <div class="st-next-note">${(this.topic || first) ? 'Jede Übung wird zuerst erklärt, dann löst du zehn Aufgaben.' : `Du hast ${totalMastered} von ${totalSubs} Übungen geschafft.`}</div>`;
                 } else {
                     nextCard.innerHTML = viewStufe
                     ? `<div class="st-next-label">Alles geschafft</div><div class="st-next-note">Alle drei Stufen sind in allen Trainern geschafft. Unten kannst du jede Übung noch einmal üben.</div>`

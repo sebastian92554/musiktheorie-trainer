@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
         
     <!-- SEO Meta Tags -->
-    <title>Intervalltrainer Online - Intervalle bestimmen und benennen | Schillerschule Hannover</title>
+    <title>Intervalle bestimmen üben – Intervalltrainer online</title>
     <meta name="description" content="Kostenloser Intervalltrainer zum Lernen und Bestimmen musikalischer Intervalle. Mit Feinbestimmung (groß, klein, rein), Halbtonschritten und Klaviatur. Perfekt für Musikunterricht und Gehörbildung.">
     <meta name="keywords" content="Intervalltrainer, Intervalle lernen, Musiktheorie, Intervalle bestimmen, Prime, Terz, Quinte, Oktave, Online Intervalltraining">
     <meta name="author" content="Schillerschule Hannover">
@@ -13,7 +13,7 @@
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://www.schillerschule-hannover.de/notentrainer/">
+    <meta property="og:url" content="https://musiktheorie-trainer.de/intervalltrainer.html">
     <meta property="og:title" content="Intervalltrainer Online - Intervalle sicher erkennen">
     <meta property="og:description" content="Interaktiver Intervalltrainer mit Feinbestimmung und Klaviatur. Kostenlos, DSGVO-konform und perfekt für den Musikunterricht.">
     
@@ -1066,6 +1066,14 @@
         /* Quick Start Container */
         /* ===== SKILLTREE STYLES (Orange) ===== */
         /* Skilltree Container: 900 px wie die Landing (Sebo 18.11.2026: die Trainer nähern sich der Landing an) */
+        /* Sektion „Was du hier lernst“ (19.12.2026): statischer Text unter dem Lernpfad für Suchmaschinen und Leser; Inhalt zwischen
+           den Markern LERNEN:START/END erzeugt _entwicklung/register_erzeugen.js --write aus den Knoten und Phrasen. */
+        .st-lernen h2 { font-size: 1.15rem; margin: 0 0 0.6rem; color: #1e293b; }
+        .st-lernen-intro { margin: 0 0 1.1rem; color: #334155; line-height: 1.55; }
+        .st-lernen-thema { padding: 0.75rem 0; border-top: 1px solid #e2e8f0; }
+        .st-lernen-thema h3 { font-size: 1rem; margin: 0 0 0.3rem; color: #1e293b; }
+        .st-lernen-thema p { margin: 0 0 0.35rem; color: #475569; line-height: 1.5; font-size: 0.95rem; }
+        .st-lernen-thema a { color: #ea580c; font-weight: 600; text-decoration: none; font-size: 0.95rem; }
         .skilltree-container {
             max-width: 900px;
             margin: 0 auto;
@@ -1075,7 +1083,7 @@
            Konto rechts als weiße Textlinks im Band (Sebo 17.11.2026: kein Konto-Banner vor dem Lernen). Das Band läuft über
            den Rand von body (1rem, auf dem Handy 0.5rem; .level-screen hat im IT kein Padding) bis an den Fensterrand. */
         .site-header { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 1.6rem 1.5rem 1.4rem; text-align: center; position: relative; margin: -1rem -1rem 1.5rem; }
-        .site-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; color: #fff; }
+        .site-header h1, .site-header .band-title { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; color: #fff; }
         .site-header p { font-size: 1.05rem; opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 1.5; }
         .band-links { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); width: min(100%, 900px); display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; font-size: 0.8rem; }
         .band-links .st-home-link { color: #fff; opacity: 0.85; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
@@ -1096,14 +1104,14 @@
         }
         @media (max-width: 599px) {
             .site-header { padding: 2.2rem 1rem 1.2rem; }
-            .site-header h1 { font-size: 1.5rem; }
+            .site-header h1, .site-header .band-title { font-size: 1.5rem; }
             .site-header p { font-size: 0.9rem; }
         }
         /* Handy: zwei Zeilen für die Unterzeile reservieren – das Band bleibt auf Landing, Skilltree und Übung gleich hoch, auch wenn die Übungszeile umbricht (Sebo 19.11.2026) */
         @media (max-width: 599px) { .site-header p { min-height: 3em; } }
         /* Eine Aktionsfarbe (Slate) für alle Trainer, Trainerfarbe als Etikett und Akzent (Entwurf _entwicklung/mock_aktionsfarbe.html,
            Sebo 19.11.2026): Symbol der Landing-Karte in heller Trainerfarbe vor dem Titel, frei auf dem Band. */
-        .site-header h1 { display: inline-flex; align-items: center; gap: 0.45em; }
+        .site-header h1, .site-header .band-title { display: inline-flex; align-items: center; gap: 0.45em; }
         .band-icon { color: #fb923c; display: inline-flex; flex-shrink: 0; }
         .band-icon svg { width: 1.25em; height: 1.25em; }
         /* Band auf der Übungsseite: gleiche Maße wie im Skilltree; Übungszeile (#headerExerciseLabel) als Unterzeile,
@@ -1482,6 +1490,48 @@
                 <!-- Fortschritt -->
                 <div class="st-progress-info" id="stProgressInfo"></div>
             </div>
+            <!-- LERNEN:START -->
+            <!-- Erzeugt von _entwicklung/register_erzeugen.js --write (Sektion „Was du hier lernst“) – nicht von Hand ändern. -->
+            <section class="skilltree-card st-lernen">
+                <h2>Was du hier lernst</h2>
+                <p class="st-lernen-intro">Hier lernst du, Intervalle zu bestimmen und zu bilden: vom Abzählen der Stufen über die Halbtonschritte bis zur Feinbestimmung groß, klein und rein. Du solltest vorher Noten lesen können, zum Beispiel im Notentrainer. Danach geht es im Tonleitertrainer oder im Dreiklangstrainer weiter.</p>
+                <div class="st-lernen-thema">
+                    <h3>1. Das Rahmenintervall bestimmen</h3>
+                    <p>Hier übst du: Intervalle bestimmen, das Rahmenintervall selbst eintippen und Intervalle über der Oktave bestimmen.</p>
+                    <a href="intervalltrainer.html?knoten=int1">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>2. Intervalle auf der Tastatur finden</h3>
+                    <p>Hier übst du: beide Töne eines Intervalls auf der Tastatur finden, Töne mit Vorzeichen auf der Tastatur finden und Intervalle auch im Bassschlüssel ablesen.</p>
+                    <a href="intervalltrainer.html?knoten=int2">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>3. Halbtonschritte zählen</h3>
+                    <p>Hier übst du: den Abstand zweier Töne in Halbtonschritten zählen, Halbtonschritte bei Tönen mit Vorzeichen zählen und Halbtonschritte auch im Bassschlüssel zählen.</p>
+                    <a href="intervalltrainer.html?knoten=int3">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>4. Die Feinbestimmung lernen</h3>
+                    <p>Hier übst du: reine Intervalle bestimmen, dann große und kleine, übermäßige und verminderte, Komplementärintervalle und zuletzt alles gemischt.</p>
+                    <a href="intervalltrainer.html?knoten=int4">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>5. Intervalle vollständig bestimmen</h3>
+                    <p>Hier übst du: ein Intervall vollständig bestimmen, auch übermäßige und verminderte, Intervalle über der Oktave und im Bassschlüssel.</p>
+                    <a href="intervalltrainer.html?knoten=int5">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>6. Intervalle auf der Tastatur bilden</h3>
+                    <p>Hier übst du: Intervalle auf der Tastatur bilden, große und kleine, übermäßige und verminderte, auch über der Oktave.</p>
+                    <a href="intervalltrainer.html?knoten=int6">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>7. Intervalle ins Notensystem schreiben</h3>
+                    <p>Hier übst du: reine, große und kleine, übermäßige und verminderte Intervalle ins Notensystem schreiben, auch über der Oktave.</p>
+                    <a href="intervalltrainer.html?knoten=int7">Zum Thema ›</a>
+                </div>
+            </section>
+            <!-- LERNEN:END -->
         </div>
     </div>
 
@@ -1515,7 +1565,7 @@
                 Lernpfad
             </a>
         </div>
-        <h1><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><line x1="7" y1="9" x2="18" y2="9" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="7" y1="13" x2="18" y2="13" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="7" y1="17" x2="18" y2="17" stroke-width="1" stroke-linecap="round" fill="none"/><ellipse cx="12" cy="17" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 17)"/><ellipse cx="12" cy="9" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 9)"/><path d="M 21 9 H 23 V 17 H 21" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span><span id="appTitle">Intervalltrainer</span></h1>
+        <div class="band-title"><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><line x1="7" y1="9" x2="18" y2="9" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="7" y1="13" x2="18" y2="13" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="7" y1="17" x2="18" y2="17" stroke-width="1" stroke-linecap="round" fill="none"/><ellipse cx="12" cy="17" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 17)"/><ellipse cx="12" cy="9" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 9)"/><path d="M 21 9 H 23 V 17 H 21" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span><span id="appTitle">Intervalltrainer</span></div>
         <div class="header-exercise-info" id="headerExerciseInfo">
             <p class="band-sub"><span id="headerExerciseLabel"></span></p>
             <div class="header-exercise-task" id="headerExerciseTask"></div>
@@ -3717,7 +3767,7 @@
                                 <span class="st-next-text"><span class="st-next-title">${phrase}</span><span class="st-next-sub">${subLine}</span></span>
                                 <span class="st-next-go">Start</span>
                             </button>
-                            <div class="st-next-note">${this.topic ? 'Jede Übung erklärt zuerst kurz, dann löst du zehn Aufgaben. Unten siehst du, was sonst noch dazugehört.' : (first ? 'Du kannst auch unten eine andere Übung wählen.' : `Du hast ${totalMastered} von ${totalSubs} Übungen geschafft.`)}</div>`;
+                            <div class="st-next-note">${(this.topic || first) ? 'Jede Übung wird zuerst erklärt, dann löst du zehn Aufgaben.' : `Du hast ${totalMastered} von ${totalSubs} Übungen geschafft.`}</div>`;
                     } else {
                         nextCard.innerHTML = viewStufe
                         ? `<div class="st-next-label">Alles geschafft</div><div class="st-next-note">Alle drei Stufen sind in allen Trainern geschafft. Unten kannst du jede Übung noch einmal üben.</div>`

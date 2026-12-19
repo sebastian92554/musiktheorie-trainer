@@ -5,13 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- SEO Meta Tags -->
-    <title>Rhythmustrainer Online - Notenwerte und Taktarten lernen | Schillerschule Hannover</title>
+    <title>Rhythmus üben – Notenwerte, Taktarten, Zählzeiten</title>
     <meta name="description" content="Kostenloser Rhythmustrainer zum Lernen von Notenwerten, Taktarten und Zählzeiten. Mit didaktischem Raster und verschiedenen Schwierigkeitsstufen.">
     <meta name="keywords" content="Rhythmustrainer, Notenwerte lernen, Taktarten, Zählzeiten, Musiktheorie, Online Rhythmustraining">
     <meta name="author" content="Schillerschule Hannover">
     <meta name="robots" content="index, follow">
 
     <link rel="canonical" href="https://musiktheorie-trainer.de/rhythmustrainer.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://musiktheorie-trainer.de/rhythmustrainer.html">
+    <meta property="og:title" content="Rhythmustrainer – Notenwerte, Taktarten und Zählzeiten üben">
+    <meta property="og:description" content="Kostenloser Rhythmustrainer zum Lernen von Notenwerten, Taktarten und Zählzeiten. Mit didaktischem Raster und verschiedenen Schwierigkeitsstufen.">
     <!-- Konto und Stufenliste: früh laden, aber nicht blockieren (defer: Download parallel zum Einlesen, Ausführung vor DOMContentLoaded; 20.11.2026) -->
     <script src="register.js" defer></script>
     <script src="account.js" defer></script>
@@ -904,6 +908,14 @@
         }
 
         /* Skilltree Container: 900 px wie die Landing (Sebo 18.11.2026: die Trainer nähern sich der Landing an) */
+        /* Sektion „Was du hier lernst“ (19.12.2026): statischer Text unter dem Lernpfad für Suchmaschinen und Leser; Inhalt zwischen
+           den Markern LERNEN:START/END erzeugt _entwicklung/register_erzeugen.js --write aus den Knoten und Phrasen. */
+        .st-lernen h2 { font-size: 1.15rem; margin: 0 0 0.6rem; color: #1e293b; }
+        .st-lernen-intro { margin: 0 0 1.1rem; color: #334155; line-height: 1.55; }
+        .st-lernen-thema { padding: 0.75rem 0; border-top: 1px solid #e2e8f0; }
+        .st-lernen-thema h3 { font-size: 1rem; margin: 0 0 0.3rem; color: #1e293b; }
+        .st-lernen-thema p { margin: 0 0 0.35rem; color: #475569; line-height: 1.5; font-size: 0.95rem; }
+        .st-lernen-thema a { color: #8b5cf6; font-weight: 600; text-decoration: none; font-size: 0.95rem; }
         .skilltree-container {
             max-width: 900px;
             margin: 0 auto;
@@ -913,7 +925,7 @@
            Konto rechts als weiße Textlinks im Band (Sebo 17.11.2026: kein Konto-Banner vor dem Lernen). Das Band läuft über
            die Ränder von body und .level-screen (je 1rem) bis an den Fensterrand. */
         .site-header { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 1.6rem 1.5rem 1.4rem; text-align: center; position: relative; margin: -2rem -2rem 1.5rem; }
-        .site-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; color: #fff; display: inline-flex; align-items: center; gap: 0.45em; }
+        .site-header h1, .site-header .band-title { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; color: #fff; display: inline-flex; align-items: center; gap: 0.45em; }
         /* Symbol wie auf der Landing-Karte, frei auf dem Band in heller Trainerfarbe (Etikett; Sebo 19.11.2026) */
         .band-icon { color: #a78bfa; display: inline-flex; flex-shrink: 0; }
         .band-icon svg { width: 1.25em; height: 1.25em; }
@@ -934,7 +946,7 @@
         .band-links .account-bar .acc-btn.coach-target { background: #334155; opacity: 1; padding: 0.15rem 0.55rem; border-radius: 999px; box-shadow: 0 0 0 4px rgba(51, 65, 85, 0.30); animation: helpNudgePulse 0.9s ease-in-out 3; }
         @media (max-width: 599px) {
             .site-header { padding: 2.2rem 1rem 1.2rem; }
-            .site-header h1 { font-size: 1.5rem; }
+            .site-header h1, .site-header .band-title { font-size: 1.5rem; }
             .site-header p { font-size: 0.9rem; }
         }
         /* Handy: zwei Zeilen für die Unterzeile reservieren – das Band bleibt auf Landing, Skilltree und Übung gleich hoch, auch wenn die Übungszeile umbricht (Sebo 19.11.2026) */
@@ -1571,6 +1583,43 @@
                 <!-- Fortschritt -->
                 <div class="st-progress-info" id="stProgressInfo"></div>
             </div>
+            <!-- LERNEN:START -->
+            <!-- Erzeugt von _entwicklung/register_erzeugen.js --write (Sektion „Was du hier lernst“) – nicht von Hand ändern. -->
+            <section class="skilltree-card st-lernen">
+                <h2>Was du hier lernst</h2>
+                <p class="st-lernen-intro">Hier lernst du, Rhythmen zu lesen und zu schreiben: Notenwerte addieren, Zählzeiten und Rhythmussilben bestimmen, Taktarten erkennen und Rhythmen nach Diktat notieren. Du brauchst dafür keine Notenkenntnisse, der Rhythmus funktioniert ohne Tonhöhen. Ein Raster hilft dir am Anfang beim Zählen.</p>
+                <div class="st-lernen-thema">
+                    <h3>1. Notenwerte addieren</h3>
+                    <p>Hier übst du: Notenwerte addieren, auch mit Achteln, Pausen, Sechzehnteln, punktierten Noten und Triolen.</p>
+                    <a href="rhythmustrainer.html?knoten=rhy1">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>2. Die Taktart erkennen</h3>
+                    <p>Hier übst du: die Taktart erkennen, unregelmäßige Taktarten erkennen und Achtel-Taktarten erkennen.</p>
+                    <a href="rhythmustrainer.html?knoten=rhy2">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>3. Zählzeiten bestimmen</h3>
+                    <p>Hier übst du: Zählzeiten bestimmen, auch mit Pausen, Achteln, Sechzehnteln und punktierten Noten.</p>
+                    <a href="rhythmustrainer.html?knoten=rhy3">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>4. Rhythmussilben sprechen</h3>
+                    <p>Hier übst du: Rhythmussilben sprechen, Silben nach punktierten Noten bestimmen und die Triolensilben sprechen.</p>
+                    <a href="rhythmustrainer.html?knoten=rhy4">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>5. Den fehlenden Notenwert ergänzen</h3>
+                    <p>Hier übst du: einen fehlenden Notenwert ergänzen, auch punktierte Noten ergänzen und auch Sechzehntel und punktierte Achtel ergänzen.</p>
+                    <a href="rhythmustrainer.html?knoten=rhy5">Zum Thema ›</a>
+                </div>
+                <div class="st-lernen-thema">
+                    <h3>6. Einen gehörten Rhythmus aufschreiben</h3>
+                    <p>Hier übst du: einen gehörten Takt aufschreiben, auch mit punktierten Noten und Sechzehnteln.</p>
+                    <a href="rhythmustrainer.html?knoten=rhy6">Zum Thema ›</a>
+                </div>
+            </section>
+            <!-- LERNEN:END -->
         </div>
     </div>
 
@@ -1606,7 +1655,7 @@
                 Lernpfad
             </a>
         </div>
-        <h1><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><ellipse cx="5" cy="17" rx="2.2" ry="1.7" stroke="none" transform="rotate(-18 5 17)"/><ellipse cx="11" cy="17" rx="2.2" ry="1.7" stroke="none" transform="rotate(-18 11 17)"/><ellipse cx="17" cy="17" rx="2.2" ry="1.7" stroke="none" transform="rotate(-18 17 17)"/><line x1="7.3" y1="16.3" x2="7.3" y2="7" stroke-width="0.8" fill="none"/><line x1="13.3" y1="16.3" x2="13.3" y2="7" stroke-width="0.8" fill="none"/><line x1="19.3" y1="16.3" x2="19.3" y2="7" stroke-width="0.8" fill="none"/><line x1="7.3" y1="7" x2="19.3" y2="7" stroke-width="1.6" stroke-linecap="butt" fill="none"/><text x="13.3" y="4.8" text-anchor="middle" font-size="4.2" font-weight="700" font-family="sans-serif" fill="currentColor" stroke="none">3</text></g></svg></span><span id="appTitle">Rhythmustrainer</span></h1>
+        <div class="band-title"><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><ellipse cx="5" cy="17" rx="2.2" ry="1.7" stroke="none" transform="rotate(-18 5 17)"/><ellipse cx="11" cy="17" rx="2.2" ry="1.7" stroke="none" transform="rotate(-18 11 17)"/><ellipse cx="17" cy="17" rx="2.2" ry="1.7" stroke="none" transform="rotate(-18 17 17)"/><line x1="7.3" y1="16.3" x2="7.3" y2="7" stroke-width="0.8" fill="none"/><line x1="13.3" y1="16.3" x2="13.3" y2="7" stroke-width="0.8" fill="none"/><line x1="19.3" y1="16.3" x2="19.3" y2="7" stroke-width="0.8" fill="none"/><line x1="7.3" y1="7" x2="19.3" y2="7" stroke-width="1.6" stroke-linecap="butt" fill="none"/><text x="13.3" y="4.8" text-anchor="middle" font-size="4.2" font-weight="700" font-family="sans-serif" fill="currentColor" stroke="none">3</text></g></svg></span><span id="appTitle">Rhythmustrainer</span></div>
         <div class="header-exercise-info" id="headerExerciseInfo">
             <p class="band-sub"><span id="headerExerciseLabel"></span></p>
             <div class="header-exercise-task" id="headerExerciseTask"></div>
@@ -3755,7 +3804,7 @@
                                 <span class="st-next-text"><span class="st-next-title">${phrase}</span><span class="st-next-sub">${subLine}</span></span>
                                 <span class="st-next-go">Start</span>
                             </button>
-                            <div class="st-next-note">${this.topic ? 'Jede Übung erklärt zuerst kurz, dann löst du zehn Aufgaben. Unten siehst du, was sonst noch dazugehört.' : (first ? 'Du kannst auch unten eine andere Übung wählen.' : `Du hast ${totalMastered} von ${totalSubs} Übungen geschafft.`)}</div>`;
+                            <div class="st-next-note">${(this.topic || first) ? 'Jede Übung wird zuerst erklärt, dann löst du zehn Aufgaben.' : `Du hast ${totalMastered} von ${totalSubs} Übungen geschafft.`}</div>`;
                     } else {
                         nextCard.innerHTML = viewStufe
                         ? `<div class="st-next-label">Alles geschafft</div><div class="st-next-note">Alle drei Stufen sind in allen Trainern geschafft. Unten kannst du jede Übung noch einmal üben.</div>`
