@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Erzeugt von _entwicklung/themen_erzeugen.js (Themenseite „Dreiklänge bestimmen“) – Änderungen dort, nicht hier. -->
+    <title>Dreiklänge bestimmen üben – Grundton und Tongeschlecht</title>
+    <meta name="description" content="Dreiklänge bestimmen: So erkennst du Grundton und Tongeschlecht eines Dreiklangs, mit Beispielen in Noten und auf der Tastatur. Danach zehn Aufgaben im kostenlosen Dreiklangstrainer.">
+    <link rel="canonical" href="https://musiktheorie-trainer.de/themen/dreiklaenge-bestimmen.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://musiktheorie-trainer.de/themen/dreiklaenge-bestimmen.html">
+    <meta property="og:title" content="Dreiklänge bestimmen üben – Grundton und Tongeschlecht">
+    <meta property="og:description" content="Dreiklänge bestimmen: So erkennst du Grundton und Tongeschlecht eines Dreiklangs, mit Beispielen in Noten und auf der Tastatur. Danach zehn Aufgaben im kostenlosen Dreiklangstrainer.">
+    <script src="../account.js" defer></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        /* Kopfband 1:1 wie Landing und Trainer; Symbol in der hellen Trainerfarbe */
+        .site-header { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 1.6rem 1.5rem 1.4rem; text-align: center; position: relative; }
+        .site-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 0.45em; }
+        .site-header p { font-size: 1.05rem; opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 1.5; color: inherit; }
+        .band-icon { display: inline-flex; color: #34d399; }
+        .band-links { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); width: min(100%, 900px); display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; font-size: 0.8rem; }
+        .band-links .st-home-link { color: #fff; opacity: 0.85; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+        .band-links .st-home-link:hover { color: #fff; opacity: 1; text-decoration: underline; }
+        .band-links .account-bar { gap: 0.7rem; }
+        .band-links .account-bar .acc-btn { background: none; color: #fff; opacity: 0.85; padding: 0; font-size: 0.8rem; font-weight: 500; border-radius: 0; }
+        .band-links .account-bar .acc-btn:hover { background: none; opacity: 1; text-decoration: underline; }
+        .band-links .st-home-link, .band-links .account-bar .acc-btn { position: relative; }
+        .band-links .st-home-link::before, .band-links .account-bar .acc-btn::before { content: ''; position: absolute; left: -0.3rem; right: -0.3rem; top: -0.9rem; bottom: -0.9rem; }
+        .band-links .account-bar .acc-who { font-size: 0.8rem; color: #fff; }
+        .band-links .account-bar .acc-who small { color: #cbd5e1; }
+        @media (max-width: 599px) {
+            .site-header { padding: 2.2rem 1rem 1.2rem; }
+            .site-header h1 { font-size: 1.5rem; }
+            .site-header p { font-size: 0.9rem; min-height: 3em; }
+        }
+        .container { max-width: 640px; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+        .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 1rem; }
+        .card h2 { font-size: 1.25rem; color: #0f172a; margin: 0 0 12px; }
+        .card h2 + h2, .card p + h2, .card .lk-visual + h2 { margin-top: 18px; }
+        .card p { color: #374151; margin-bottom: 8px; line-height: 1.5; font-size: 0.92rem; }
+        .intro p { font-size: 1rem; color: #334155; }
+        .pre { font-size: 0.9rem; color: #475569; margin: 0 0 0.25rem; }
+        .pre a { color: #10b981; font-weight: 600; text-decoration: none; }
+        /* Lernkarten-CSS 1:1 aus den Trainern */
+        .lk-visual { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin: 10px 0; text-align: center; }
+        .lk-visual svg { max-width: 100%; }
+        .lk-pair { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .lk-pair .staff { flex: 0 0 150px; }
+        .lk-pair .staff-sm { flex: 0 0 110px; }
+        .lk-pair .kb { flex: 1 1 220px; }
+        .lk-pair .wide { flex: 1 1 260px; }
+        .lk-task { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 8px 12px; margin: 8px 0; border-radius: 0 6px 6px 0; font-size: 0.88rem; color: #92400e; }
+        .lk-tip-ask { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }
+        .lk-ask { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .lk-ask summary { list-style: none; cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #334155; }
+        .lk-ask summary::-webkit-details-marker { display: none; }
+        .lk-ask summary::after { content: "▾"; color: #1e293b; font-size: 1rem; transition: transform 0.15s; }
+        .lk-ask[open] summary::after { transform: rotate(180deg); }
+        .lk-ask-a { padding: 0 12px 10px; font-size: 0.86rem; color: #334155; line-height: 1.45; }
+        .lk-ask-more { display: block; margin-top: 6px; font-size: 0.82rem; font-weight: 600; color: #1e293b; text-decoration: none; }
+        .lk-ask-more:hover { text-decoration: underline; }
+        /* Hauptaktion: wie „Start“ im Lernpfad (Slate) */
+        .go { display: block; width: 100%; padding: 14px; background: #334155; color: #fff; border: none; border-radius: 10px; font-size: 1.05rem; font-weight: 600; text-align: center; text-decoration: none; margin-top: 14px; }
+        .go:hover { background: #1e293b; }
+        .go small { display: block; font-weight: 500; font-size: 0.85rem; opacity: 0.8; margin-top: 2px; }
+        .subs { list-style: none; }
+        .subs li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid #e2e8f0; font-size: 0.92rem; color: #334155; }
+        .subs li:first-child { border-top: none; }
+        .subs .kz { font-weight: 700; color: #10b981; min-width: 1.6em; }
+        .subs .lbl { flex: 1; }
+        .subs a { color: #334155; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .subs a:hover { text-decoration: underline; }
+        .crumb { font-size: 0.85rem; color: #64748b; text-align: center; margin-top: 0.5rem; }
+        .crumb a { color: #334155; font-weight: 600; text-decoration: none; }
+        .site-footer { text-align: center; padding: 2rem 1.5rem; color: #94a3b8; font-size: 0.8rem; }
+        .site-footer a { color: #64748b; text-decoration: none; }
+        .site-footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="band-links">
+            <a href="../dreiklangstrainer.html" class="st-home-link" title="Zum Dreiklangstrainer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg> Dreiklangstrainer</a>
+            <div class="account-bar"></div>
+        </div>
+        <h1><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><line x1="5" y1="9" x2="19" y2="9" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="5" y1="13" x2="19" y2="13" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="5" y1="17" x2="19" y2="17" stroke-width="1" stroke-linecap="round" fill="none"/><ellipse cx="12" cy="17" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 17)"/><ellipse cx="12" cy="13" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 13)"/><ellipse cx="12" cy="9" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 9)"/></g></svg></span>Dreiklänge bestimmen</h1>
+        <p>Thema 3 von 8 im Dreiklangstrainer</p>
+    </header>
+
+    <main class="container">
+        <div class="card intro">
+            <p>Einen Dreiklang bestimmen heißt: seinen <strong>Grundton</strong> und sein <strong>Tongeschlecht</strong> benennen, zum Beispiel C-Dur oder d-Moll. Hier liest du, wie das geht, und übst es danach mit zehn Aufgaben im Dreiklangstrainer. Kostenlos, ohne Anmeldung.</p>
+            <p class="pre">Voraussetzung: Du kannst Halbtonschritte auf der Tastatur zählen und Noten im Violinschlüssel lesen. Noch unsicher? <a href="../dreiklangstrainer.html?knoten=drei2">Erst Halbtonschritte zählen üben ›</a></p>
+        </div>
+
+        <div class="card">
+            <h2>So ist ein Dreiklang gebaut</h2>
+            <p>Ein Dreiklang besteht aus drei Tönen, die in Terzen übereinanderliegen: dem <strong>Grundton</strong> unten, dem <strong>Terzton</strong> in der Mitte und dem <strong>Quintton</strong> oben. Bei C–E–G ist C der Grundton, E der Terzton und G der Quintton. Steht der Grundton unten, ist der Dreiklang in <strong>Grundstellung</strong>.</p>
+            <p>Im Notensystem sehen die beiden Terzen gleich aus: Jede springt von einer Linie zur nächsten. Wie groß eine Terz wirklich ist, zeigt erst die Tastatur. Dort zählst du die <strong>Halbtonschritte</strong>: von Taste zu Taste, schwarze Tasten mit, die Starttaste nicht. Von C bis E sind es 4 Halbtonschritte (Cis, D, Dis, E), von E bis G sind es 3 (F, Fis, G). Die beiden Terzen sind also nicht gleich groß.</p>
+            <div class="lk-visual lk-pair"><div class="staff"><svg viewBox="0 140 233 170" style="display:block;margin:0 auto;max-width:100%;width:100%;"><line x1="30" y1="260" x2="170" y2="260" stroke="#000" stroke-width="2"/><line x1="30" y1="240" x2="170" y2="240" stroke="#000" stroke-width="2"/><line x1="30" y1="220" x2="170" y2="220" stroke="#000" stroke-width="2"/><line x1="30" y1="200" x2="170" y2="200" stroke="#000" stroke-width="2"/><line x1="30" y1="180" x2="170" y2="180" stroke="#000" stroke-width="2"/><g transform="translate(32, 158) scale(0.15)"><g transform="matrix(.21599 0 0 .21546 -250.44 -1202.6)"><path d="m2002 7851c-61 17-116 55-167 113-51 59-76 124-76 194 0 44 15 94 44 147 29 54 73 93 130 118 19 4 28 14 28 28 0 5-7 10-24 14-91-23-166-72-224-145-58-74-88-158-90-254 3-103 34-199 93-287 60-89 137-152 231-189l-69-355c-154 128-279 261-376 401-97 139-147 290-151 453 2 73 17 144 45 212 28 69 70 131 126 188 113 113 260 172 439 178 61-4 126-15 196-33l-155-783zm72-10l156 769c154-62 231-197 231-403-9-69-29-131-63-186-33-56-77-100-133-132s-119-48-191-48zm-205-1040c33-20 71-55 112-104 41-48 81-105 119-169 39-65 70-131 93-198 23-66 34-129 34-187 0-25-2-50-7-72-4-36-15-64-34-83-19-18-43-28-73-28-60 0-114 37-162 111-37 64-68 140-90 226-23 87-36 173-38 260 5 99 21 180 46 244zm-63 58c-45-162-70-327-75-495 1-108 12-209 33-303 20-94 49-175 87-245 37-70 80-123 128-159 43-32 74-49 91-49 13 0 24 5 34 14s23 24 39 44c119 169 179 373 179 611 0 113-15 223-45 333-29 109-72 213-129 310-58 98-126 183-205 256l81 394c44-5 74-9 91-9 76 0 144 16 207 48s117 75 161 130c44 54 78 116 102 186 23 70 36 143 36 219 0 118-31 226-93 323s-155 168-280 214c8 49 22 120 43 211 20 92 35 165 45 219s14 106 14 157c0 79-19 149-57 211-39 62-91 110-157 144-65 34-137 51-215 51-110 0-206-31-288-92-82-62-126-145-130-251 3-47 14-91 34-133s47-76 82-102c34-27 75-41 122-44 39 0 76 11 111 32 34 22 62 51 83 88 20 37 31 78 31 122 0 59-20 109-60 150s-91 62-152 62h-23c39 60 103 91 192 91 45 0 91-10 137-28 47-19 86-44 119-76s55-66 64-102c17-41 25-98 25-169 0-48-5-96-14-144-9-47-23-110-42-188-19-77-33-137-41-178-60 15-122 23-187 23-109 0-212-22-309-67s-182-107-256-187c-73-80-130-170-171-272-40-101-61-207-62-317 4-102 23-200 59-292 36-93 82-181 139-263s116-157 177-224c62-66 143-151 245-254z" fill="#000" stroke="#000" stroke-width="53"/></g></g><line x1="107" y1="280" x2="143" y2="280" stroke="#000" stroke-width="2"/><ellipse cx="125" cy="280" rx="11" ry="8.5" fill="#000" transform="rotate(-20 125 280)"/><text x="178" y="286" font-size="16" fill="#0f172a" font-weight="700" text-anchor="start" font-family="system-ui,sans-serif">C</text><ellipse cx="125" cy="260" rx="11" ry="8.5" fill="#000" transform="rotate(-20 125 260)"/><text x="178" y="266" font-size="16" fill="#0f172a" font-weight="700" text-anchor="start" font-family="system-ui,sans-serif">E</text><ellipse cx="125" cy="240" rx="11" ry="8.5" fill="#000" transform="rotate(-20 125 240)"/><text x="178" y="246" font-size="16" fill="#0f172a" font-weight="700" text-anchor="start" font-family="system-ui,sans-serif">G</text></svg></div><svg width="100%" style="max-width:330px" viewBox="0 0 236 140" preserveAspectRatio="xMidYMid meet"><text x="118" y="14" text-anchor="middle" font-size="11" fill="#6b7280" font-weight="600">Beispiel: C-Dur</text><rect x="6" y="24" width="31" height="80" rx="3" fill="#bbf7d0" stroke="#333" stroke-width="1.5"/><text x="22" y="96" text-anchor="middle" font-size="13" fill="#000" font-weight="800">C</text><rect x="38" y="24" width="31" height="80" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="54" y="96" text-anchor="middle" font-size="11" fill="#aaa" font-weight="500">D</text><rect x="70" y="24" width="31" height="80" rx="3" fill="#bbf7d0" stroke="#333" stroke-width="1.5"/><text x="86" y="96" text-anchor="middle" font-size="13" fill="#000" font-weight="800">E</text><rect x="102" y="24" width="31" height="80" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="118" y="96" text-anchor="middle" font-size="11" fill="#aaa" font-weight="500">F</text><rect x="134" y="24" width="31" height="80" rx="3" fill="#bbf7d0" stroke="#333" stroke-width="1.5"/><text x="150" y="96" text-anchor="middle" font-size="13" fill="#000" font-weight="800">G</text><rect x="166" y="24" width="31" height="80" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="182" y="96" text-anchor="middle" font-size="11" fill="#aaa" font-weight="500">A</text><rect x="198" y="24" width="31" height="80" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="214" y="96" text-anchor="middle" font-size="11" fill="#aaa" font-weight="500">H</text><rect x="28" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><rect x="60" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><rect x="124" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><rect x="156" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><rect x="188" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><line x1="22" y1="114" x2="86" y2="114" stroke="#059669" stroke-width="2"/><polygon points="86,114 80,110 80,118" fill="#059669"/><circle cx="22" cy="114" r="3" fill="#059669"/><text x="54" y="128" text-anchor="middle" font-size="10" fill="#059669" font-weight="600">4 HS</text><line x1="86" y1="114" x2="150" y2="114" stroke="#059669" stroke-width="2"/><polygon points="150,114 144,110 144,118" fill="#059669"/><circle cx="86" cy="114" r="3" fill="#059669"/><text x="118" y="128" text-anchor="middle" font-size="10" fill="#059669" font-weight="600">3 HS</text></svg></div>
+            <h2>Dur oder Moll: die untere Terz entscheidet</h2>
+            <p><strong>Hat die untere Terz 4 Halbtonschritte, ist der Dreiklang Dur. Hat sie 3, ist er Moll.</strong> Die obere Terz ist dann jeweils die andere: Dur ist 4 + 3, Moll ist 3 + 4. Dieses Muster ist fest, egal auf welchem Ton der Dreiklang beginnt.</p>
+            <h2>So benennst du den Dreiklang</h2>
+            <p><strong>Der Name ist Grundton + Tongeschlecht.</strong> Bei C–E–G: Grundton C, untere Terz 4 Halbtonschritte → <strong>C-Dur</strong>. Bei D–F–A: Grundton D, von D bis F sind es 3 Halbtonschritte (Dis, E, F) → <strong>d-Moll</strong>. Dur-Dreiklänge schreibt man mit großem, Moll-Dreiklänge mit kleinem Anfangsbuchstaben.</p>
+            <div class="lk-visual lk-pair"><div class="staff"><svg viewBox="0 140 233 170" style="display:block;margin:0 auto;max-width:100%;width:100%;"><line x1="30" y1="260" x2="170" y2="260" stroke="#000" stroke-width="2"/><line x1="30" y1="240" x2="170" y2="240" stroke="#000" stroke-width="2"/><line x1="30" y1="220" x2="170" y2="220" stroke="#000" stroke-width="2"/><line x1="30" y1="200" x2="170" y2="200" stroke="#000" stroke-width="2"/><line x1="30" y1="180" x2="170" y2="180" stroke="#000" stroke-width="2"/><g transform="translate(32, 158) scale(0.15)"><g transform="matrix(.21599 0 0 .21546 -250.44 -1202.6)"><path d="m2002 7851c-61 17-116 55-167 113-51 59-76 124-76 194 0 44 15 94 44 147 29 54 73 93 130 118 19 4 28 14 28 28 0 5-7 10-24 14-91-23-166-72-224-145-58-74-88-158-90-254 3-103 34-199 93-287 60-89 137-152 231-189l-69-355c-154 128-279 261-376 401-97 139-147 290-151 453 2 73 17 144 45 212 28 69 70 131 126 188 113 113 260 172 439 178 61-4 126-15 196-33l-155-783zm72-10l156 769c154-62 231-197 231-403-9-69-29-131-63-186-33-56-77-100-133-132s-119-48-191-48zm-205-1040c33-20 71-55 112-104 41-48 81-105 119-169 39-65 70-131 93-198 23-66 34-129 34-187 0-25-2-50-7-72-4-36-15-64-34-83-19-18-43-28-73-28-60 0-114 37-162 111-37 64-68 140-90 226-23 87-36 173-38 260 5 99 21 180 46 244zm-63 58c-45-162-70-327-75-495 1-108 12-209 33-303 20-94 49-175 87-245 37-70 80-123 128-159 43-32 74-49 91-49 13 0 24 5 34 14s23 24 39 44c119 169 179 373 179 611 0 113-15 223-45 333-29 109-72 213-129 310-58 98-126 183-205 256l81 394c44-5 74-9 91-9 76 0 144 16 207 48s117 75 161 130c44 54 78 116 102 186 23 70 36 143 36 219 0 118-31 226-93 323s-155 168-280 214c8 49 22 120 43 211 20 92 35 165 45 219s14 106 14 157c0 79-19 149-57 211-39 62-91 110-157 144-65 34-137 51-215 51-110 0-206-31-288-92-82-62-126-145-130-251 3-47 14-91 34-133s47-76 82-102c34-27 75-41 122-44 39 0 76 11 111 32 34 22 62 51 83 88 20 37 31 78 31 122 0 59-20 109-60 150s-91 62-152 62h-23c39 60 103 91 192 91 45 0 91-10 137-28 47-19 86-44 119-76s55-66 64-102c17-41 25-98 25-169 0-48-5-96-14-144-9-47-23-110-42-188-19-77-33-137-41-178-60 15-122 23-187 23-109 0-212-22-309-67s-182-107-256-187c-73-80-130-170-171-272-40-101-61-207-62-317 4-102 23-200 59-292 36-93 82-181 139-263s116-157 177-224c62-66 143-151 245-254z" fill="#000" stroke="#000" stroke-width="53"/></g></g><ellipse cx="125" cy="270" rx="11" ry="8.5" fill="#000" transform="rotate(-20 125 270)"/><text x="178" y="276" font-size="16" fill="#0f172a" font-weight="700" text-anchor="start" font-family="system-ui,sans-serif">D</text><ellipse cx="125" cy="250" rx="11" ry="8.5" fill="#000" transform="rotate(-20 125 250)"/><text x="178" y="256" font-size="16" fill="#0f172a" font-weight="700" text-anchor="start" font-family="system-ui,sans-serif">F</text><ellipse cx="125" cy="230" rx="11" ry="8.5" fill="#000" transform="rotate(-20 125 230)"/><text x="178" y="236" font-size="16" fill="#0f172a" font-weight="700" text-anchor="start" font-family="system-ui,sans-serif">A</text></svg></div><svg width="100%" style="max-width:330px" viewBox="0 0 236 140" preserveAspectRatio="xMidYMid meet"><text x="118" y="14" text-anchor="middle" font-size="11" fill="#6b7280" font-weight="600">Beispiel: d-Moll</text><rect x="6" y="24" width="31" height="80" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="22" y="96" text-anchor="middle" font-size="11" fill="#aaa" font-weight="500">C</text><rect x="38" y="24" width="31" height="80" rx="3" fill="#fecaca" stroke="#333" stroke-width="1.5"/><text x="54" y="96" text-anchor="middle" font-size="13" fill="#000" font-weight="800">D</text><rect x="70" y="24" width="31" height="80" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="86" y="96" text-anchor="middle" font-size="11" fill="#aaa" font-weight="500">E</text><rect x="102" y="24" width="31" height="80" rx="3" fill="#fecaca" stroke="#333" stroke-width="1.5"/><text x="118" y="96" text-anchor="middle" font-size="13" fill="#000" font-weight="800">F</text><rect x="134" y="24" width="31" height="80" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="150" y="96" text-anchor="middle" font-size="11" fill="#aaa" font-weight="500">G</text><rect x="166" y="24" width="31" height="80" rx="3" fill="#fecaca" stroke="#333" stroke-width="1.5"/><text x="182" y="96" text-anchor="middle" font-size="13" fill="#000" font-weight="800">A</text><rect x="198" y="24" width="31" height="80" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/><text x="214" y="96" text-anchor="middle" font-size="11" fill="#aaa" font-weight="500">H</text><rect x="28" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><rect x="60" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><rect x="124" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><rect x="156" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><rect x="188" y="24" width="20" height="50" rx="2" fill="#222" stroke="#000" stroke-width="1"/><line x1="54" y1="114" x2="118" y2="114" stroke="#dc2626" stroke-width="2"/><polygon points="118,114 112,110 112,118" fill="#dc2626"/><circle cx="54" cy="114" r="3" fill="#dc2626"/><text x="86" y="128" text-anchor="middle" font-size="10" fill="#dc2626" font-weight="600">3 HS</text><line x1="118" y1="114" x2="182" y2="114" stroke="#dc2626" stroke-width="2"/><polygon points="182,114 176,110 176,118" fill="#dc2626"/><circle cx="118" cy="114" r="3" fill="#dc2626"/><text x="150" y="128" text-anchor="middle" font-size="10" fill="#dc2626" font-weight="600">4 HS</text></svg></div>
+            <div class="lk-task"><strong>Deine Aufgabe im Trainer:</strong> Du siehst einen Dreiklang im Notensystem und hörst ihn. Tippe den Grundton ins Feld, z.&nbsp;B. „C“, und wähle das Tongeschlecht im Auswahlfeld.</div>
+            <div class="lk-tip lk-tip-ask">
+                <details class="lk-ask"><summary>Unsicher beim Muster von Dur und Moll?</summary><div class="lk-ask-a">Dur hat 4 + 3 Halbtonschritte, Moll 3 + 4: C-Dur ist C, E, G, c-Moll ist C, Es, G. <a class="lk-ask-more" href="../dreiklangstrainer.html?lernkarte=drei2_basis">Ausführlich im Dreiklangstrainer ›</a></div></details>
+                <details class="lk-ask"><summary>Unsicher, was ins Feld gehört?</summary><div class="lk-ask-a">Nur der Grundton, z.&nbsp;B. „A“. Das Tongeschlecht (Dur oder Moll) wählst du darunter.</div></details>
+            </div>
+            <a class="go" href="../dreiklangstrainer.html?knoten=drei3&amp;start=thema">Jetzt üben<small>10 Aufgaben im Dreiklangstrainer</small></a>
+        </div>
+
+        <div class="card">
+            <h2>Weitere Übungen zu diesem Thema</h2>
+            <ul class="subs">
+                <li><span class="kz">3a</span><span class="lbl">Dreiklänge benennen</span><a href="../dreiklangstrainer.html?knoten=drei3&amp;uebung=a">Üben ›</a></li>
+                <li><span class="kz">3b</span><span class="lbl">Dreiklänge mit Vorzeichen benennen</span><a href="../dreiklangstrainer.html?knoten=drei3&amp;uebung=b">Üben ›</a></li>
+                <li><span class="kz">3c</span><span class="lbl">Auch übermäßige und verminderte Dreiklänge benennen</span><a href="../dreiklangstrainer.html?knoten=drei3&amp;uebung=c">Üben ›</a></li>
+                <li><span class="kz">3d</span><span class="lbl">Dreiklänge in jeder Lage benennen</span><a href="../dreiklangstrainer.html?knoten=drei3&amp;uebung=d">Üben ›</a></li>
+                <li><span class="kz">3e</span><span class="lbl">Dreiklänge ohne Hörbeispiel benennen</span><a href="../dreiklangstrainer.html?knoten=drei3&amp;uebung=e">Üben ›</a></li>
+                <li><span class="kz">3f</span><span class="lbl">Dreiklänge mit Doppelvorzeichen benennen</span><a href="../dreiklangstrainer.html?knoten=drei3&amp;uebung=f">Üben ›</a></li>
+            </ul>
+            <p class="crumb">Teil des <a href="../dreiklangstrainer.html">Dreiklangstrainers</a> · <a href="../index.html">Alle Trainer</a></p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a>
+    </footer>
+</body>
+</html>

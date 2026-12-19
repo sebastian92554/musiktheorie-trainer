@@ -1596,7 +1596,7 @@
                 <div class="st-lernen-thema">
                     <h3>2. Die Taktart erkennen</h3>
                     <p>Hier übst du: die Taktart erkennen, unregelmäßige Taktarten erkennen und Achtel-Taktarten erkennen.</p>
-                    <a href="rhythmustrainer.html?knoten=rhy2">Zum Thema ›</a>
+                    <a href="rhythmustrainer.html?knoten=rhy2">Zum Thema ›</a> <a href="themen/taktart-erkennen.html">Erklärung lesen ›</a>
                 </div>
                 <div class="st-lernen-thema">
                     <h3>3. Zählzeiten bestimmen</h3>
@@ -3951,6 +3951,7 @@
                 coach.cancel();   // die „Thema“-Blase des ersten Renderns ist hier überflüssig, das Pulsieren erklärt es selbst
                 try { tracker._send('arrive', { node: nodeId, subskill: subs[idx].id, via: start ? 'start_' + start : (letter ? 'search' : 'chip') }); } catch (e) {}
                 this.updateAllProgress();
+                if (start === 'thema') { const sid = subs[idx].id; app._skipStartCardKey = app.getLernkarteKey(/^[a-z]+\d_/.test(sid) ? sid : nodeId + '_' + sid); }   // Themenseite (themen/…): Erklärung schon gelesen → erste Aufgabe ohne Schritt 0; voller Schlüssel, weil currentLevel hier noch nicht gesetzt ist
                 if (start) { this.pulseNode = null; this.startSub(nodeId, idx, 'start_' + start); return; }   // „Start“ auf der Landing bzw. Weiterleitung: Übung sofort beginnen
                 setTimeout(() => { const el = (this.view() === 'stufe' ? this._stufeGroupEl(nodeId, idx) : null) || document.getElementById('stNode-' + nodeId); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 50);
             },

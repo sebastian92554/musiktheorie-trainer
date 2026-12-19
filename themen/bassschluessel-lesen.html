@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Erzeugt von _entwicklung/themen_erzeugen.js (Themenseite „Noten im Bassschlüssel lesen“) – Änderungen dort, nicht hier. -->
+    <title>Bassschlüssel lesen lernen – Noten im Bassschlüssel üben</title>
+    <meta name="description" content="Noten im Bassschlüssel lesen: Wo die Stammtöne liegen, wie du von der F-Linie aus zählst und die Merksätze für Linien und Zwischenräume. Danach zehn Aufgaben im kostenlosen Notentrainer.">
+    <link rel="canonical" href="https://musiktheorie-trainer.de/themen/bassschluessel-lesen.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://musiktheorie-trainer.de/themen/bassschluessel-lesen.html">
+    <meta property="og:title" content="Bassschlüssel lesen lernen – Noten im Bassschlüssel üben">
+    <meta property="og:description" content="Noten im Bassschlüssel lesen: Wo die Stammtöne liegen, wie du von der F-Linie aus zählst und die Merksätze für Linien und Zwischenräume. Danach zehn Aufgaben im kostenlosen Notentrainer.">
+    <script src="../account.js" defer></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        /* Kopfband 1:1 wie Landing und Trainer; Symbol in der hellen Trainerfarbe */
+        .site-header { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 1.6rem 1.5rem 1.4rem; text-align: center; position: relative; }
+        .site-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 0.45em; }
+        .site-header p { font-size: 1.05rem; opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 1.5; color: inherit; }
+        .band-icon { display: inline-flex; color: #60a5fa; }
+        .band-links { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); width: min(100%, 900px); display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; font-size: 0.8rem; }
+        .band-links .st-home-link { color: #fff; opacity: 0.85; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+        .band-links .st-home-link:hover { color: #fff; opacity: 1; text-decoration: underline; }
+        .band-links .account-bar { gap: 0.7rem; }
+        .band-links .account-bar .acc-btn { background: none; color: #fff; opacity: 0.85; padding: 0; font-size: 0.8rem; font-weight: 500; border-radius: 0; }
+        .band-links .account-bar .acc-btn:hover { background: none; opacity: 1; text-decoration: underline; }
+        .band-links .st-home-link, .band-links .account-bar .acc-btn { position: relative; }
+        .band-links .st-home-link::before, .band-links .account-bar .acc-btn::before { content: ''; position: absolute; left: -0.3rem; right: -0.3rem; top: -0.9rem; bottom: -0.9rem; }
+        .band-links .account-bar .acc-who { font-size: 0.8rem; color: #fff; }
+        .band-links .account-bar .acc-who small { color: #cbd5e1; }
+        @media (max-width: 599px) {
+            .site-header { padding: 2.2rem 1rem 1.2rem; }
+            .site-header h1 { font-size: 1.5rem; }
+            .site-header p { font-size: 0.9rem; min-height: 3em; }
+        }
+        .container { max-width: 640px; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+        .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 1rem; }
+        .card h2 { font-size: 1.25rem; color: #0f172a; margin: 0 0 12px; }
+        .card h2 + h2, .card p + h2, .card .lk-visual + h2 { margin-top: 18px; }
+        .card p { color: #374151; margin-bottom: 8px; line-height: 1.5; font-size: 0.92rem; }
+        .intro p { font-size: 1rem; color: #334155; }
+        .pre { font-size: 0.9rem; color: #475569; margin: 0 0 0.25rem; }
+        .pre a { color: #2563eb; font-weight: 600; text-decoration: none; }
+        /* Lernkarten-CSS 1:1 aus den Trainern */
+        .lk-visual { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin: 10px 0; text-align: center; }
+        .lk-visual svg { max-width: 100%; }
+        .lk-pair { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .lk-pair .staff { flex: 0 0 150px; }
+        .lk-pair .staff-sm { flex: 0 0 110px; }
+        .lk-pair .kb { flex: 1 1 220px; }
+        .lk-pair .wide { flex: 1 1 260px; }
+        .lk-task { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 8px 12px; margin: 8px 0; border-radius: 0 6px 6px 0; font-size: 0.88rem; color: #92400e; }
+        .lk-tip-ask { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }
+        .lk-ask { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .lk-ask summary { list-style: none; cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #334155; }
+        .lk-ask summary::-webkit-details-marker { display: none; }
+        .lk-ask summary::after { content: "▾"; color: #1e293b; font-size: 1rem; transition: transform 0.15s; }
+        .lk-ask[open] summary::after { transform: rotate(180deg); }
+        .lk-ask-a { padding: 0 12px 10px; font-size: 0.86rem; color: #334155; line-height: 1.45; }
+        .lk-ask-more { display: block; margin-top: 6px; font-size: 0.82rem; font-weight: 600; color: #1e293b; text-decoration: none; }
+        .lk-ask-more:hover { text-decoration: underline; }
+        /* Hauptaktion: wie „Start“ im Lernpfad (Slate) */
+        .go { display: block; width: 100%; padding: 14px; background: #334155; color: #fff; border: none; border-radius: 10px; font-size: 1.05rem; font-weight: 600; text-align: center; text-decoration: none; margin-top: 14px; }
+        .go:hover { background: #1e293b; }
+        .go small { display: block; font-weight: 500; font-size: 0.85rem; opacity: 0.8; margin-top: 2px; }
+        .subs { list-style: none; }
+        .subs li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid #e2e8f0; font-size: 0.92rem; color: #334155; }
+        .subs li:first-child { border-top: none; }
+        .subs .kz { font-weight: 700; color: #2563eb; min-width: 1.6em; }
+        .subs .lbl { flex: 1; }
+        .subs a { color: #334155; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .subs a:hover { text-decoration: underline; }
+        .crumb { font-size: 0.85rem; color: #64748b; text-align: center; margin-top: 0.5rem; }
+        .crumb a { color: #334155; font-weight: 600; text-decoration: none; }
+        .site-footer { text-align: center; padding: 2rem 1.5rem; color: #94a3b8; font-size: 0.8rem; }
+        .site-footer a { color: #64748b; text-decoration: none; }
+        .site-footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="band-links">
+            <a href="../notentrainer.html" class="st-home-link" title="Zum Notentrainer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg> Notentrainer</a>
+            <div class="account-bar"></div>
+        </div>
+        <h1><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><line x1="5" y1="9" x2="19" y2="9" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="5" y1="13" x2="19" y2="13" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="5" y1="17" x2="19" y2="17" stroke-width="1" stroke-linecap="round" fill="none"/><ellipse cx="12" cy="13" rx="2.6" ry="2.0" stroke="none" transform="rotate(-18 12 13)"/></g></svg></span>Noten im Bassschlüssel lesen</h1>
+        <p>Thema 2 von 6 im Notentrainer</p>
+    </header>
+
+    <main class="container">
+        <div class="card intro">
+            <p>Der <strong>Bassschlüssel</strong> steht für die tiefen Töne: linke Hand am Klavier, Cello, Bass, Posaune, tiefe Singstimmen. Die Stammtöne sind dieselben wie im Violinschlüssel, aber sie liegen an anderen Plätzen. Hier lernst du, wie du sie findest, und übst danach mit zehn Aufgaben im Notentrainer. Kostenlos, ohne Anmeldung.</p>
+            <p class="pre">Voraussetzung: Du kannst Stammtöne im Violinschlüssel lesen. Noch unsicher? <a href="../notentrainer.html?knoten=noten1">Erst Violinschlüssel üben ›</a></p>
+        </div>
+
+        <div class="card">
+            <h2>Von der F-Linie aus zählen</h2>
+            <p><strong>Die beiden Punkte des Bassschlüssels umschließen die F-Linie, die 4. Linie von unten.</strong> Von dort zählst du Platz für Platz weiter, Linie, Zwischenraum, Linie: Der Zwischenraum über der F-Linie ist G, die Linie darüber A. Abwärts genauso: Der Zwischenraum unter der F-Linie ist E, die Linie darunter D.</p>
+            <div class="lk-visual lk-pair"><div class="staff staff-sm"><svg width="100%" viewBox="0 38 126 108" preserveAspectRatio="xMidYMid meet" style="max-width:130px"><line x1="6" y1="100" x2="122" y2="100" stroke="#999" stroke-width="1"></line><line x1="6" y1="88" x2="122" y2="88" stroke="#999" stroke-width="1"></line><line x1="6" y1="76" x2="122" y2="76" stroke="#999" stroke-width="1"></line><line x1="6" y1="64" x2="122" y2="64" stroke="#999" stroke-width="1"></line><line x1="6" y1="52" x2="122" y2="52" stroke="#999" stroke-width="1"></line><g transform="translate(-24, -56) scale(0.6)"><g transform="translate(60, 144) scale(0.13)"><path d="m190.85 451.25c11.661 14.719 32.323 24.491 55.844 24.491 36.401 0 65.889-23.372 65.889-52.214s-29.488-52.214-65.889-52.214c-20.314 4.1522-28.593 9.0007-33.143-2.9091 17.976-54.327 46.918-66.709 96.546-66.709 65.914 0 96.969 59.897 96.969 142.97-18.225 190.63-205.95 286.75-246.57 316.19 5.6938 13.103 5.3954 12.631 5.3954 12.009 189.78-86.203 330.69-204.43 330.69-320.74 0-92.419-58.579-175.59-187.72-172.8-77.575 0-170.32 86.203-118 171.93z" fill="#000" stroke="#000" stroke-width="1"></path><circle cx="551.27" cy="361.37" r="32.323" fill="#000"></circle><circle cx="551.27" cy="498.12" r="32.323" fill="#000"></circle></g></g><ellipse cx="88" cy="64" rx="7.5" ry="5.7" fill="#1f2937" transform="rotate(-20 88 64)"/></svg></div><div class="wide"><svg width="100%" viewBox="0 38 414 108" preserveAspectRatio="xMidYMid meet"><line x1="6" y1="100" x2="410" y2="100" stroke="#999" stroke-width="1"></line><line x1="6" y1="88" x2="410" y2="88" stroke="#999" stroke-width="1"></line><line x1="6" y1="76" x2="410" y2="76" stroke="#999" stroke-width="1"></line><line x1="6" y1="64" x2="410" y2="64" stroke="#999" stroke-width="1"></line><line x1="6" y1="52" x2="410" y2="52" stroke="#999" stroke-width="1"></line><g transform="translate(-24, -56) scale(0.6)"><g transform="translate(60, 144) scale(0.13)"><path d="m190.85 451.25c11.661 14.719 32.323 24.491 55.844 24.491 36.401 0 65.889-23.372 65.889-52.214s-29.488-52.214-65.889-52.214c-20.314 4.1522-28.593 9.0007-33.143-2.9091 17.976-54.327 46.918-66.709 96.546-66.709 65.914 0 96.969 59.897 96.969 142.97-18.225 190.63-205.95 286.75-246.57 316.19 5.6938 13.103 5.3954 12.631 5.3954 12.009 189.78-86.203 330.69-204.43 330.69-320.74 0-92.419-58.579-175.59-187.72-172.8-77.575 0-170.32 86.203-118 171.93z" fill="#000" stroke="#000" stroke-width="1"></path><circle cx="551.27" cy="361.37" r="32.323" fill="#000"></circle><circle cx="551.27" cy="498.12" r="32.323" fill="#000"></circle></g></g><ellipse cx="78" cy="100" rx="7.5" ry="5.7" fill="#1f2937" transform="rotate(-20 78 100)"></ellipse><text x="78" y="130" text-anchor="middle" font-size="12.5" fill="#0f172a" font-weight="600">G</text><ellipse cx="122" cy="94" rx="7.5" ry="5.7" fill="#1f2937" transform="rotate(-20 122 94)"></ellipse><text x="122" y="130" text-anchor="middle" font-size="12.5" fill="#0f172a" font-weight="600">A</text><ellipse cx="166" cy="88" rx="7.5" ry="5.7" fill="#1f2937" transform="rotate(-20 166 88)"></ellipse><text x="166" y="130" text-anchor="middle" font-size="12.5" fill="#0f172a" font-weight="600">H</text><ellipse cx="210" cy="82" rx="7.5" ry="5.7" fill="#1f2937" transform="rotate(-20 210 82)"></ellipse><text x="210" y="130" text-anchor="middle" font-size="12.5" fill="#0f172a" font-weight="600">C</text><ellipse cx="254" cy="76" rx="7.5" ry="5.7" fill="#1f2937" transform="rotate(-20 254 76)"></ellipse><text x="254" y="130" text-anchor="middle" font-size="12.5" fill="#0f172a" font-weight="600">D</text><ellipse cx="298" cy="70" rx="7.5" ry="5.7" fill="#1f2937" transform="rotate(-20 298 70)"></ellipse><text x="298" y="130" text-anchor="middle" font-size="12.5" fill="#0f172a" font-weight="600">E</text><ellipse cx="342" cy="64" rx="7.5" ry="5.7" fill="#1f2937" transform="rotate(-20 342 64)"></ellipse><text x="342" y="130" text-anchor="middle" font-size="12.5" fill="#0f172a" font-weight="600">F</text><ellipse cx="386" cy="58" rx="7.5" ry="5.7" fill="#1f2937" transform="rotate(-20 386 58)"></ellipse><text x="386" y="130" text-anchor="middle" font-size="12.5" fill="#0f172a" font-weight="600">G</text></svg></div></div>
+            <p>Links die Note auf der F-Linie, rechts die Stammtöne von G bis G. Achtung: Die 2. Linie von unten ist im Violinschlüssel G, im Bassschlüssel H. Lies also nicht den Violinschlüssel mit, sondern zähle von der F-Linie.</p>
+            <h2>Merksätze</h2>
+            <p>Für die Linien von unten: <strong>G</strong>ute <strong>H</strong>unde <strong>D</strong>ürfen <strong>F</strong>utter <strong>A</strong>uswählen. Für die Zwischenräume von unten: <strong>A</strong>lle <strong>C</strong>oolen <strong>E</strong>ssen <strong>G</strong>ummibärchen.</p>
+            <p>Unter dem System geht es mit Hilfslinien weiter: E auf der 1., C auf der 2. Hilfslinie unter dem System.</p>
+            <div class="lk-task"><strong>Deine Aufgabe im Trainer:</strong> Du siehst eine Note im Bassschlüssel. Tippe ihren Namen ein, z.&nbsp;B. „F“. In den nächsten Übungen kommen Vorzeichen, Lagen und Hilfslinien dazu.</div>
+            <div class="lk-tip lk-tip-ask">
+                <details class="lk-ask"><summary>Unsicher beim Zählen von der F-Linie aus?</summary><div class="lk-ask-a">Jeder Platz ist ein Ton, Linie und Zwischenraum wechseln sich ab. Von F aus nach oben: G, A, H, C. Nach unten: E, D, C, H.</div></details>
+                <details class="lk-ask"><summary>Unsicher, welcher Ton auf welcher Linie liegt?</summary><div class="lk-ask-a">Linien von unten: Gute Hunde Dürfen Futter Auswählen. Zwischenräume: Alle Coolen Essen Gummibärchen. <a class="lk-ask-more" href="../notentrainer.html?lernkarte=noten2_basis">Ausführlich im Notentrainer ›</a></div></details>
+            </div>
+            <a class="go" href="../notentrainer.html?knoten=noten2&amp;start=thema">Jetzt üben<small>10 Aufgaben im Notentrainer</small></a>
+        </div>
+
+        <div class="card">
+            <h2>Weitere Übungen zu diesem Thema</h2>
+            <ul class="subs">
+                <li><span class="kz">2a</span><span class="lbl">Noten im Bassschlüssel lesen</span><a href="../notentrainer.html?knoten=noten2&amp;uebung=a">Üben ›</a></li>
+                <li><span class="kz">2b</span><span class="lbl">Vorzeichen im Bassschlüssel lesen</span><a href="../notentrainer.html?knoten=noten2&amp;uebung=b">Üben ›</a></li>
+                <li><span class="kz">2c</span><span class="lbl">Die Lage im Bassschlüssel bestimmen</span><a href="../notentrainer.html?knoten=noten2&amp;uebung=c">Üben ›</a></li>
+                <li><span class="kz">2d</span><span class="lbl">Hilfslinien im Bassschlüssel lesen</span><a href="../notentrainer.html?knoten=noten2&amp;uebung=d">Üben ›</a></li>
+            </ul>
+            <p class="crumb">Teil des <a href="../notentrainer.html">Notentrainers</a> · <a href="../index.html">Alle Trainer</a></p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a>
+    </footer>
+</body>
+</html>

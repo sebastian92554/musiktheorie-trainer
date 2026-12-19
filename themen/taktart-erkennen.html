@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Erzeugt von _entwicklung/themen_erzeugen.js (Themenseite „Taktart erkennen“) – Änderungen dort, nicht hier. -->
+    <title>Taktart erkennen üben – 2/4, 3/4 oder 4/4?</title>
+    <meta name="description" content="Taktart erkennen: Was die beiden Zahlen der Taktart bedeuten und wie du die Taktart eines Takts aus seinen Notenwerten bestimmst. Mit Beispielen und zehn Aufgaben im kostenlosen Rhythmustrainer.">
+    <link rel="canonical" href="https://musiktheorie-trainer.de/themen/taktart-erkennen.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://musiktheorie-trainer.de/themen/taktart-erkennen.html">
+    <meta property="og:title" content="Taktart erkennen üben – 2/4, 3/4 oder 4/4?">
+    <meta property="og:description" content="Taktart erkennen: Was die beiden Zahlen der Taktart bedeuten und wie du die Taktart eines Takts aus seinen Notenwerten bestimmst. Mit Beispielen und zehn Aufgaben im kostenlosen Rhythmustrainer.">
+    <script src="../account.js" defer></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        /* Kopfband 1:1 wie Landing und Trainer; Symbol in der hellen Trainerfarbe */
+        .site-header { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 1.6rem 1.5rem 1.4rem; text-align: center; position: relative; }
+        .site-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 0.45em; }
+        .site-header p { font-size: 1.05rem; opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 1.5; color: inherit; }
+        .band-icon { display: inline-flex; color: #a78bfa; }
+        .band-links { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); width: min(100%, 900px); display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; font-size: 0.8rem; }
+        .band-links .st-home-link { color: #fff; opacity: 0.85; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+        .band-links .st-home-link:hover { color: #fff; opacity: 1; text-decoration: underline; }
+        .band-links .account-bar { gap: 0.7rem; }
+        .band-links .account-bar .acc-btn { background: none; color: #fff; opacity: 0.85; padding: 0; font-size: 0.8rem; font-weight: 500; border-radius: 0; }
+        .band-links .account-bar .acc-btn:hover { background: none; opacity: 1; text-decoration: underline; }
+        .band-links .st-home-link, .band-links .account-bar .acc-btn { position: relative; }
+        .band-links .st-home-link::before, .band-links .account-bar .acc-btn::before { content: ''; position: absolute; left: -0.3rem; right: -0.3rem; top: -0.9rem; bottom: -0.9rem; }
+        .band-links .account-bar .acc-who { font-size: 0.8rem; color: #fff; }
+        .band-links .account-bar .acc-who small { color: #cbd5e1; }
+        @media (max-width: 599px) {
+            .site-header { padding: 2.2rem 1rem 1.2rem; }
+            .site-header h1 { font-size: 1.5rem; }
+            .site-header p { font-size: 0.9rem; min-height: 3em; }
+        }
+        .container { max-width: 640px; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+        .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 1rem; }
+        .card h2 { font-size: 1.25rem; color: #0f172a; margin: 0 0 12px; }
+        .card h2 + h2, .card p + h2, .card .lk-visual + h2 { margin-top: 18px; }
+        .card p { color: #374151; margin-bottom: 8px; line-height: 1.5; font-size: 0.92rem; }
+        .intro p { font-size: 1rem; color: #334155; }
+        .pre { font-size: 0.9rem; color: #475569; margin: 0 0 0.25rem; }
+        .pre a { color: #8b5cf6; font-weight: 600; text-decoration: none; }
+        /* Lernkarten-CSS 1:1 aus den Trainern */
+        .lk-visual { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin: 10px 0; text-align: center; }
+        .lk-visual svg { max-width: 100%; }
+        .lk-pair { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .lk-pair .staff { flex: 0 0 150px; }
+        .lk-pair .staff-sm { flex: 0 0 110px; }
+        .lk-pair .kb { flex: 1 1 220px; }
+        .lk-pair .wide { flex: 1 1 260px; }
+        .lk-task { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 8px 12px; margin: 8px 0; border-radius: 0 6px 6px 0; font-size: 0.88rem; color: #92400e; }
+        .lk-tip-ask { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }
+        .lk-ask { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .lk-ask summary { list-style: none; cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #334155; }
+        .lk-ask summary::-webkit-details-marker { display: none; }
+        .lk-ask summary::after { content: "▾"; color: #1e293b; font-size: 1rem; transition: transform 0.15s; }
+        .lk-ask[open] summary::after { transform: rotate(180deg); }
+        .lk-ask-a { padding: 0 12px 10px; font-size: 0.86rem; color: #334155; line-height: 1.45; }
+        .lk-ask-more { display: block; margin-top: 6px; font-size: 0.82rem; font-weight: 600; color: #1e293b; text-decoration: none; }
+        .lk-ask-more:hover { text-decoration: underline; }
+        /* Hauptaktion: wie „Start“ im Lernpfad (Slate) */
+        .go { display: block; width: 100%; padding: 14px; background: #334155; color: #fff; border: none; border-radius: 10px; font-size: 1.05rem; font-weight: 600; text-align: center; text-decoration: none; margin-top: 14px; }
+        .go:hover { background: #1e293b; }
+        .go small { display: block; font-weight: 500; font-size: 0.85rem; opacity: 0.8; margin-top: 2px; }
+        .subs { list-style: none; }
+        .subs li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid #e2e8f0; font-size: 0.92rem; color: #334155; }
+        .subs li:first-child { border-top: none; }
+        .subs .kz { font-weight: 700; color: #8b5cf6; min-width: 1.6em; }
+        .subs .lbl { flex: 1; }
+        .subs a { color: #334155; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .subs a:hover { text-decoration: underline; }
+        .crumb { font-size: 0.85rem; color: #64748b; text-align: center; margin-top: 0.5rem; }
+        .crumb a { color: #334155; font-weight: 600; text-decoration: none; }
+        .site-footer { text-align: center; padding: 2rem 1.5rem; color: #94a3b8; font-size: 0.8rem; }
+        .site-footer a { color: #64748b; text-decoration: none; }
+        .site-footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="band-links">
+            <a href="../rhythmustrainer.html" class="st-home-link" title="Zum Rhythmustrainer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg> Rhythmustrainer</a>
+            <div class="account-bar"></div>
+        </div>
+        <h1><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><ellipse cx="5" cy="17" rx="2.2" ry="1.7" stroke="none" transform="rotate(-18 5 17)"/><ellipse cx="11" cy="17" rx="2.2" ry="1.7" stroke="none" transform="rotate(-18 11 17)"/><ellipse cx="17" cy="17" rx="2.2" ry="1.7" stroke="none" transform="rotate(-18 17 17)"/><line x1="7.3" y1="16.3" x2="7.3" y2="7" stroke-width="0.8" fill="none"/><line x1="13.3" y1="16.3" x2="13.3" y2="7" stroke-width="0.8" fill="none"/><line x1="19.3" y1="16.3" x2="19.3" y2="7" stroke-width="0.8" fill="none"/><line x1="7.3" y1="7" x2="19.3" y2="7" stroke-width="1.6" stroke-linecap="butt" fill="none"/><text x="13.3" y="4.8" text-anchor="middle" font-size="4.2" font-weight="700" font-family="sans-serif" fill="currentColor" stroke="none">3</text></g></svg></span>Taktart erkennen</h1>
+        <p>Thema 2 von 6 im Rhythmustrainer</p>
+    </header>
+
+    <main class="container">
+        <div class="card intro">
+            <p>Die <strong>Taktart</strong> steht am Anfang eines Stücks und sagt, wie ein Takt gezählt wird. Hier lernst du, was die beiden Zahlen bedeuten und wie du die Taktart eines Takts erkennst, wenn sie fehlt. Danach übst du es mit zehn Aufgaben im Rhythmustrainer. Kostenlos, ohne Anmeldung.</p>
+            <p class="pre">Voraussetzung: Du kannst Notenwerte und Pausen in Vierteln zusammenrechnen (Halbe = 2, Viertel = 1, Achtel = 0,5). Noch unsicher? <a href="../rhythmustrainer.html?knoten=rhy1">Erst Notenwerte addieren üben ›</a></p>
+        </div>
+
+        <div class="card">
+            <h2>Was die Taktart bedeutet</h2>
+            <p><strong>Die obere Zahl sagt, wie viele Schläge ein Takt hat. Die untere Zahl sagt, welcher Notenwert ein Schlag ist</strong> (4 = Viertel). Im 3/4-Takt sind das drei Viertelschläge, im 4/4-Takt vier.</p>
+            <div class="lk-visual"><div style="display:flex;gap:2rem;justify-content:center;align-items:flex-end"><span style="text-align:center"><svg width="50" height="60" viewBox="0 0 50 60"><text x="25" y="24" font-family="Times New Roman,Georgia,serif" font-weight="bold" font-size="28" text-anchor="middle">2</text><text x="25" y="52" font-family="Times New Roman,Georgia,serif" font-weight="bold" font-size="28" text-anchor="middle">4</text></svg><br><small style="font-size:0.75rem;color:#0f172a;font-weight:600">2 Viertelschläge</small></span><span style="text-align:center"><svg width="50" height="60" viewBox="0 0 50 60"><text x="25" y="24" font-family="Times New Roman,Georgia,serif" font-weight="bold" font-size="28" text-anchor="middle">3</text><text x="25" y="52" font-family="Times New Roman,Georgia,serif" font-weight="bold" font-size="28" text-anchor="middle">4</text></svg><br><small style="font-size:0.75rem;color:#0f172a;font-weight:600">3 Viertelschläge</small></span><span style="text-align:center"><svg width="50" height="60" viewBox="0 0 50 60"><text x="25" y="24" font-family="Times New Roman,Georgia,serif" font-weight="bold" font-size="28" text-anchor="middle">4</text><text x="25" y="52" font-family="Times New Roman,Georgia,serif" font-weight="bold" font-size="28" text-anchor="middle">4</text></svg><br><small style="font-size:0.75rem;color:#0f172a;font-weight:600">4 Viertelschläge</small></span></div></div>
+            <h2>So erkennst du die Taktart</h2>
+            <p><strong>Der Takt ist immer voll: Alle Noten und Pausen eines Takts ergeben zusammen genau die obere Zahl.</strong> Fehlt die Taktart, rechnest du also die Notenwerte des Takts zusammen. Eine Halbe zählt 2, eine Viertel 1, eine Achtel 0,5.</p>
+            <div class="lk-visual"><svg width="100%" viewBox="0 60 700 160" preserveAspectRatio="xMidYMid meet" style="max-width:420px;margin:0 auto;display:block"><line x1="40" y1="140" x2="660" y2="140" stroke="#000" stroke-width="2"></line><line x1="40" y1="80" x2="40" y2="200" stroke="#000" stroke-width="4"></line><line x1="660" y1="80" x2="660" y2="200" stroke="#000" stroke-width="4"></line><g transform="translate(135, 84.368) scale(0.024)"><g transform="translate(-1620,-492)"><path d="m 2360,2571 c -15,-24 -44,-35 -83,-35 -40,0 -89,12 -143,35 -52,22 -109,55 -162,94 -54,39 -102,83 -141,129 -37,44 -65,88 -79,127 -14,39 -14,72 2,94 15,22 44,33 83,33 40,0 88,-12 142,-34 53,-22 110,-56 162,-94 54,-39 103,-83 142,-128 37,-45 65,-90 78,-129 14,-38 14,-70 -1,-92 z M 2481,506 c 8,906 8,2103 1,2167 -7,64 -31,129 -73,194 -43,65 -100,125 -168,174 -68,50 -141,88 -216,110 -75,22 -144,26 -206,12 -63,-14 -111,-40 -144,-84 -34,-44 -46,-100 -39,-162 5,-62 30,-129 73,-194 43,-65 99,-126 166,-176 68,-50 143,-87 218,-108 73,-22 145,-26 206,-14 32,9 13,0 105,49 5,-219 -11,-1728 3,-1968 z" fill="#000"></path></g></g><g transform="translate(392.5, 85.516) scale(0.028)"><g transform="translate(-1691,-847)"><path d="m 2426,865 c 8,771 8,1751 2,1847 -6,95 -26,109 -63,165 -36,55 -85,106 -143,148 -58,43 -120,75 -184,94 -64,19 -123,22 -176,10 -53,-11 -94,-34 -122,-72 -29,-37 -39,-85 -33,-138 4,-53 26,-109 62,-165 37,-55 84,-107 142,-150 58,-42 121,-74 185,-92 63,-19 124,-22 176,-12 27,7 11,0 90,42 -2,-398 -9,-1482 -5,-1681 z" fill="#000"></path></g></g><g transform="translate(521.25, 85.516) scale(0.028)"><g transform="translate(-1691,-847)"><path d="m 2426,865 c 8,771 8,1751 2,1847 -6,95 -26,109 -63,165 -36,55 -85,106 -143,148 -58,43 -120,75 -184,94 -64,19 -123,22 -176,10 -53,-11 -94,-34 -122,-72 -29,-37 -39,-85 -33,-138 4,-53 26,-109 62,-165 37,-55 84,-107 142,-150 58,-42 121,-74 185,-92 63,-19 124,-22 176,-12 27,7 11,0 90,42 -2,-398 -9,-1482 -5,-1681 z" fill="#000"></path></g></g></svg></div>
+            <p>Eine Halbe und zwei Viertel: 2 + 1 + 1 = 4 Viertel → <strong>4/4-Takt</strong>.</p>
+            <div class="lk-visual"><svg width="100%" viewBox="0 60 700 160" preserveAspectRatio="xMidYMid meet" style="max-width:420px;margin:0 auto;display:block"><line x1="40" y1="140" x2="660" y2="140" stroke="#000" stroke-width="2"></line><line x1="40" y1="80" x2="40" y2="200" stroke="#000" stroke-width="4"></line><line x1="660" y1="80" x2="660" y2="200" stroke="#000" stroke-width="4"></line><g transform="translate(135, 85.516) scale(0.028)"><g transform="translate(-1691,-847)"><path d="m 2426,865 c 8,771 8,1751 2,1847 -6,95 -26,109 -63,165 -36,55 -85,106 -143,148 -58,43 -120,75 -184,94 -64,19 -123,22 -176,10 -53,-11 -94,-34 -122,-72 -29,-37 -39,-85 -33,-138 4,-53 26,-109 62,-165 37,-55 84,-107 142,-150 58,-42 121,-74 185,-92 63,-19 124,-22 176,-12 27,7 11,0 90,42 -2,-398 -9,-1482 -5,-1681 z" fill="#000"></path></g></g><g transform="translate(306.67, 84.368) scale(0.024)"><g transform="translate(-1620,-492)"><path d="m 2360,2571 c -15,-24 -44,-35 -83,-35 -40,0 -89,12 -143,35 -52,22 -109,55 -162,94 -54,39 -102,83 -141,129 -37,44 -65,88 -79,127 -14,39 -14,72 2,94 15,22 44,33 83,33 40,0 88,-12 142,-34 53,-22 110,-56 162,-94 54,-39 103,-83 142,-128 37,-45 65,-90 78,-129 14,-38 14,-70 -1,-92 z M 2481,506 c 8,906 8,2103 1,2167 -7,64 -31,129 -73,194 -43,65 -100,125 -168,174 -68,50 -141,88 -216,110 -75,22 -144,26 -206,12 -63,-14 -111,-40 -144,-84 -34,-44 -46,-100 -39,-162 5,-62 30,-129 73,-194 43,-65 99,-126 166,-176 68,-50 143,-87 218,-108 73,-22 145,-26 206,-14 32,9 13,0 105,49 5,-219 -11,-1728 3,-1968 z" fill="#000"></path></g></g></svg></div>
+            <p>Eine Viertel und eine Halbe: 1 + 2 = 3 Viertel → <strong>3/4-Takt</strong>.</p>
+            <div class="lk-task"><strong>Deine Aufgabe im Trainer:</strong> Du siehst einen Takt, die Taktart fehlt. Rechne alle Noten und Pausen zusammen und wähle 2/4, 3/4 oder 4/4.</div>
+            <div class="lk-tip lk-tip-ask">
+                <details class="lk-ask"><summary>Unsicher beim Rechnen mit Achteln?</summary><div class="lk-ask-a">Eine Achtel ist 0,5. Fasse zwei Achtel zu einer Viertel zusammen: Viertel + Achtel + Achtel = 2. <a class="lk-ask-more" href="../rhythmustrainer.html?lernkarte=rhy1_8tel">Ausführlich im Rhythmustrainer ›</a></div></details>
+                <details class="lk-ask"><summary>Unsicher bei den Pausen?</summary><div class="lk-ask-a">Jede Pause dauert so lang wie ihre Note: Viertelpause 1, Halbe Pause 2. <a class="lk-ask-more" href="../rhythmustrainer.html?lernkarte=rhy1_pausen">Ausführlich im Rhythmustrainer ›</a></div></details>
+            </div>
+            <a class="go" href="../rhythmustrainer.html?knoten=rhy2&amp;start=thema">Jetzt üben<small>10 Aufgaben im Rhythmustrainer</small></a>
+        </div>
+
+        <div class="card">
+            <h2>Weitere Übungen zu diesem Thema</h2>
+            <ul class="subs">
+                <li><span class="kz">2a</span><span class="lbl">Die Taktart erkennen</span><a href="../rhythmustrainer.html?knoten=rhy2&amp;uebung=a">Üben ›</a></li>
+                <li><span class="kz">2b</span><span class="lbl">Unregelmäßige Taktarten erkennen</span><a href="../rhythmustrainer.html?knoten=rhy2&amp;uebung=b">Üben ›</a></li>
+                <li><span class="kz">2c</span><span class="lbl">Achtel-Taktarten erkennen</span><a href="../rhythmustrainer.html?knoten=rhy2&amp;uebung=c">Üben ›</a></li>
+            </ul>
+            <p class="crumb">Teil des <a href="../rhythmustrainer.html">Rhythmustrainers</a> · <a href="../index.html">Alle Trainer</a></p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a>
+    </footer>
+</body>
+</html>

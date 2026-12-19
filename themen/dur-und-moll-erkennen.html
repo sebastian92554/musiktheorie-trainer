@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Erzeugt von _entwicklung/themen_erzeugen.js (Themenseite „Dur und Moll erkennen“) – Änderungen dort, nicht hier. -->
+    <title>Dur und Moll erkennen üben – am Muster der Halbtonschritte</title>
+    <meta name="description" content="Dur oder Moll? So erkennst du das Tongeschlecht einer Tonleiter an der Lage ihrer Halbtonschritte, mit Tastaturbildern für Dur und Moll. Danach zehn Aufgaben im kostenlosen Tonleitertrainer.">
+    <link rel="canonical" href="https://musiktheorie-trainer.de/themen/dur-und-moll-erkennen.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://musiktheorie-trainer.de/themen/dur-und-moll-erkennen.html">
+    <meta property="og:title" content="Dur und Moll erkennen üben – am Muster der Halbtonschritte">
+    <meta property="og:description" content="Dur oder Moll? So erkennst du das Tongeschlecht einer Tonleiter an der Lage ihrer Halbtonschritte, mit Tastaturbildern für Dur und Moll. Danach zehn Aufgaben im kostenlosen Tonleitertrainer.">
+    <script src="../account.js" defer></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        /* Kopfband 1:1 wie Landing und Trainer; Symbol in der hellen Trainerfarbe */
+        .site-header { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 1.6rem 1.5rem 1.4rem; text-align: center; position: relative; }
+        .site-header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.35rem; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 0.45em; }
+        .site-header p { font-size: 1.05rem; opacity: 0.85; max-width: 600px; margin: 0 auto; line-height: 1.5; color: inherit; }
+        .band-icon { display: inline-flex; color: #22d3ee; }
+        .band-links { position: absolute; top: 0.8rem; left: 50%; transform: translateX(-50%); width: min(100%, 900px); display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; font-size: 0.8rem; }
+        .band-links .st-home-link { color: #fff; opacity: 0.85; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+        .band-links .st-home-link:hover { color: #fff; opacity: 1; text-decoration: underline; }
+        .band-links .account-bar { gap: 0.7rem; }
+        .band-links .account-bar .acc-btn { background: none; color: #fff; opacity: 0.85; padding: 0; font-size: 0.8rem; font-weight: 500; border-radius: 0; }
+        .band-links .account-bar .acc-btn:hover { background: none; opacity: 1; text-decoration: underline; }
+        .band-links .st-home-link, .band-links .account-bar .acc-btn { position: relative; }
+        .band-links .st-home-link::before, .band-links .account-bar .acc-btn::before { content: ''; position: absolute; left: -0.3rem; right: -0.3rem; top: -0.9rem; bottom: -0.9rem; }
+        .band-links .account-bar .acc-who { font-size: 0.8rem; color: #fff; }
+        .band-links .account-bar .acc-who small { color: #cbd5e1; }
+        @media (max-width: 599px) {
+            .site-header { padding: 2.2rem 1rem 1.2rem; }
+            .site-header h1 { font-size: 1.5rem; }
+            .site-header p { font-size: 0.9rem; min-height: 3em; }
+        }
+        .container { max-width: 640px; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+        .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 1rem; }
+        .card h2 { font-size: 1.25rem; color: #0f172a; margin: 0 0 12px; }
+        .card h2 + h2, .card p + h2, .card .lk-visual + h2 { margin-top: 18px; }
+        .card p { color: #374151; margin-bottom: 8px; line-height: 1.5; font-size: 0.92rem; }
+        .intro p { font-size: 1rem; color: #334155; }
+        .pre { font-size: 0.9rem; color: #475569; margin: 0 0 0.25rem; }
+        .pre a { color: #0891b2; font-weight: 600; text-decoration: none; }
+        /* Lernkarten-CSS 1:1 aus den Trainern */
+        .lk-visual { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin: 10px 0; text-align: center; }
+        .lk-visual svg { max-width: 100%; }
+        .lk-pair { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .lk-pair .staff { flex: 0 0 150px; }
+        .lk-pair .staff-sm { flex: 0 0 110px; }
+        .lk-pair .kb { flex: 1 1 220px; }
+        .lk-pair .wide { flex: 1 1 260px; }
+        .lk-task { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 8px 12px; margin: 8px 0; border-radius: 0 6px 6px 0; font-size: 0.88rem; color: #92400e; }
+        .lk-tip-ask { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 0; }
+        .lk-ask { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
+        .lk-ask summary { list-style: none; cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #334155; }
+        .lk-ask summary::-webkit-details-marker { display: none; }
+        .lk-ask summary::after { content: "▾"; color: #1e293b; font-size: 1rem; transition: transform 0.15s; }
+        .lk-ask[open] summary::after { transform: rotate(180deg); }
+        .lk-ask-a { padding: 0 12px 10px; font-size: 0.86rem; color: #334155; line-height: 1.45; }
+        .lk-ask-more { display: block; margin-top: 6px; font-size: 0.82rem; font-weight: 600; color: #1e293b; text-decoration: none; }
+        .lk-ask-more:hover { text-decoration: underline; }
+        /* Hauptaktion: wie „Start“ im Lernpfad (Slate) */
+        .go { display: block; width: 100%; padding: 14px; background: #334155; color: #fff; border: none; border-radius: 10px; font-size: 1.05rem; font-weight: 600; text-align: center; text-decoration: none; margin-top: 14px; }
+        .go:hover { background: #1e293b; }
+        .go small { display: block; font-weight: 500; font-size: 0.85rem; opacity: 0.8; margin-top: 2px; }
+        .subs { list-style: none; }
+        .subs li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid #e2e8f0; font-size: 0.92rem; color: #334155; }
+        .subs li:first-child { border-top: none; }
+        .subs .kz { font-weight: 700; color: #0891b2; min-width: 1.6em; }
+        .subs .lbl { flex: 1; }
+        .subs a { color: #334155; font-weight: 600; text-decoration: none; white-space: nowrap; }
+        .subs a:hover { text-decoration: underline; }
+        .crumb { font-size: 0.85rem; color: #64748b; text-align: center; margin-top: 0.5rem; }
+        .crumb a { color: #334155; font-weight: 600; text-decoration: none; }
+        .site-footer { text-align: center; padding: 2rem 1.5rem; color: #94a3b8; font-size: 0.8rem; }
+        .site-footer a { color: #64748b; text-decoration: none; }
+        .site-footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="band-links">
+            <a href="../tonleitertrainer.html" class="st-home-link" title="Zum Tonleitertrainer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg> Tonleitertrainer</a>
+            <div class="account-bar"></div>
+        </div>
+        <h1><span class="band-icon"><svg width="30" height="30" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor"><line x1="3" y1="9" x2="21" y2="9" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="3" y1="13" x2="21" y2="13" stroke-width="1" stroke-linecap="round" fill="none"/><line x1="3" y1="17" x2="21" y2="17" stroke-width="1" stroke-linecap="round" fill="none"/><ellipse cx="6" cy="15" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 6 15)"/><ellipse cx="12" cy="13" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 12 13)"/><ellipse cx="18" cy="11" rx="2.4" ry="1.9" stroke="none" transform="rotate(-18 18 11)"/></g></svg></span>Dur und Moll erkennen</h1>
+        <p>Thema 3 von 5 im Tonleitertrainer</p>
+    </header>
+
+    <main class="container">
+        <div class="card intro">
+            <p>Ob eine Tonleiter Dur oder Moll ist, hörst du am Klang. Du kannst es aber auch sehen: an der <strong>Lage der Halbtonschritte</strong>. Hier lernst du das Muster von Dur und Moll und übst es danach mit zehn Aufgaben im Tonleitertrainer. Kostenlos, ohne Anmeldung.</p>
+            <p class="pre">Voraussetzung: Du kannst die Halbtonschritte einer Tonleiter finden (dort, wo auf der Tastatur keine Taste dazwischen liegt). Noch unsicher? <a href="../tonleitertrainer.html?knoten=ton2">Erst Halbtonschritte finden üben ›</a></p>
+        </div>
+
+        <div class="card">
+            <h2>Das Muster ist fest</h2>
+            <p>Jede Dur- und jede Moll-Tonleiter hat acht Stufen und genau zwei Halbtonschritte. <strong>Ob eine Tonleiter Dur oder Moll ist, erkennst du daran, zwischen welchen Stufen die Halbtonschritte liegen.</strong> In jeder Dur-Tonleiter liegen sie zwischen denselben Stufen, egal auf welchem Ton sie beginnt. Für Moll gilt das genauso, nur zwischen anderen Stufen.</p>
+            <h2>Dur: Halbtonschritte zwischen 3–4 und 7–8</h2>
+            <div class="lk-visual"><svg width="100%" style="max-width:398px" viewBox="0 0 284 106" preserveAspectRatio="xMidYMid meet"><rect x="46" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="60.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">C</text><rect x="75" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="89.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">D</text><rect x="104" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="118.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">E</text><rect x="133" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="147.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">F</text><rect x="162" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="176.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">G</text><rect x="191" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="205.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">A</text><rect x="220" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="234.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">H</text><rect x="249" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="263.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">C</text><rect x="67.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><rect x="96.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><rect x="154.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><rect x="183.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><rect x="212.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><text x="60.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">1</text><text x="89.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">2</text><text x="118.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">3</text><text x="147.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">4</text><text x="176.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">5</text><text x="205.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">6</text><text x="234.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">7</text><text x="263.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">8</text><line x1="61.5" y1="89" x2="88.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="61.5" y1="89" x2="61.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="88.5" y1="89" x2="88.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="75" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text><line x1="90.5" y1="89" x2="117.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="90.5" y1="89" x2="90.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="117.5" y1="89" x2="117.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="104" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text><line x1="119.5" y1="83" x2="133" y2="91" stroke="#dc2626" stroke-width="1.5"></line><line x1="133" y1="91" x2="146.5" y2="83" stroke="#dc2626" stroke-width="1.5"></line><text x="133" y="101" text-anchor="middle" font-size="8" fill="#dc2626" font-weight="700">HT</text><line x1="148.5" y1="89" x2="175.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="148.5" y1="89" x2="148.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="175.5" y1="89" x2="175.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="162" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text><line x1="177.5" y1="89" x2="204.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="177.5" y1="89" x2="177.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="204.5" y1="89" x2="204.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="191" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text><line x1="206.5" y1="89" x2="233.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="206.5" y1="89" x2="206.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="233.5" y1="89" x2="233.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="220" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text><line x1="235.5" y1="83" x2="249" y2="91" stroke="#dc2626" stroke-width="1.5"></line><line x1="249" y1="91" x2="262.5" y2="83" stroke="#dc2626" stroke-width="1.5"></line><text x="249" y="101" text-anchor="middle" font-size="8" fill="#dc2626" font-weight="700">HT</text></svg></div>
+            <p>C-Dur: Die Halbtonschritte liegen zwischen E–F (Stufen 3–4) und H–C (Stufen 7–8). Alle anderen Schritte sind Ganztonschritte.</p>
+            <h2>Moll: Halbtonschritte zwischen 2–3 und 5–6</h2>
+            <div class="lk-visual"><svg width="100%" style="max-width:398px" viewBox="0 0 284 106" preserveAspectRatio="xMidYMid meet"><rect x="46" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="60.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">A</text><rect x="75" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="89.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">H</text><rect x="104" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="118.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">C</text><rect x="133" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="147.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">D</text><rect x="162" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="176.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">E</text><rect x="191" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="205.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">F</text><rect x="220" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="234.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">G</text><rect x="249" y="6" width="28" height="64" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"></rect><text x="263.5" y="62" text-anchor="middle" font-size="11" fill="#666" font-weight="600">A</text><rect x="67.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><rect x="125.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><rect x="154.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><rect x="212.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><rect x="241.5" y="6" width="15" height="40" rx="2" fill="#222" stroke="#000" stroke-width="1"></rect><text x="60.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">1</text><text x="89.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">2</text><text x="118.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">3</text><text x="147.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">4</text><text x="176.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">5</text><text x="205.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">6</text><text x="234.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">7</text><text x="263.5" y="80" text-anchor="middle" font-size="8" fill="#6b7280" font-weight="600">8</text><line x1="61.5" y1="89" x2="88.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="61.5" y1="89" x2="61.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="88.5" y1="89" x2="88.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="75" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text><line x1="90.5" y1="83" x2="104" y2="91" stroke="#dc2626" stroke-width="1.5"></line><line x1="104" y1="91" x2="117.5" y2="83" stroke="#dc2626" stroke-width="1.5"></line><text x="104" y="101" text-anchor="middle" font-size="8" fill="#dc2626" font-weight="700">HT</text><line x1="119.5" y1="89" x2="146.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="119.5" y1="89" x2="119.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="146.5" y1="89" x2="146.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="133" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text><line x1="148.5" y1="89" x2="175.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="148.5" y1="89" x2="148.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="175.5" y1="89" x2="175.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="162" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text><line x1="177.5" y1="83" x2="191" y2="91" stroke="#dc2626" stroke-width="1.5"></line><line x1="191" y1="91" x2="204.5" y2="83" stroke="#dc2626" stroke-width="1.5"></line><text x="191" y="101" text-anchor="middle" font-size="8" fill="#dc2626" font-weight="700">HT</text><line x1="206.5" y1="89" x2="233.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="206.5" y1="89" x2="206.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="233.5" y1="89" x2="233.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="220" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text><line x1="235.5" y1="89" x2="262.5" y2="89" stroke="#16a34a" stroke-width="1.5"></line><line x1="235.5" y1="89" x2="235.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><line x1="262.5" y1="89" x2="262.5" y2="83" stroke="#16a34a" stroke-width="1.5"></line><text x="249" y="101" text-anchor="middle" font-size="8" fill="#16a34a" font-weight="700">GT</text></svg></div>
+            <p>a-Moll: Die Halbtonschritte liegen zwischen H–C (Stufen 2–3) und E–F (Stufen 5–6).</p>
+            <h2>So gehst du vor</h2>
+            <p>Nummeriere die Stufen der Tonleiter von 1 bis 8 und suche die beiden Halbtonschritte. <strong>Liegen sie bei 3–4 und 7–8, ist es Dur. Liegen sie bei 2–3 und 5–6, ist es Moll.</strong> Passt keins der beiden Muster, ist die Tonleiter weder Dur noch Moll. Der Name der Tonleiter ist dann Grundton + Tongeschlecht, z.&nbsp;B. D-Dur oder e-Moll.</p>
+            <div class="lk-task"><strong>Deine Aufgabe im Trainer:</strong> Du siehst eine Tonleiter mit markierten Halbtonschritten und hörst sie. Tippe „Dur“ oder „Moll“. In den nächsten Übungen findest du die Halbtonschritte selbst und benennst die Tonleiter, z.&nbsp;B. „D-Dur“.</div>
+            <div class="lk-tip lk-tip-ask">
+                <details class="lk-ask"><summary>Unsicher beim Finden der Halbtonschritte?</summary><div class="lk-ask-a">Ein Halbtonschritt liegt dort, wo auf der Tastatur keine Taste dazwischen ist: E–F und H–C, aber zum Beispiel auch Fis–G. <a class="lk-ask-more" href="../tonleitertrainer.html?lernkarte=ton2_basis">Ausführlich im Tonleitertrainer ›</a></div></details>
+                <details class="lk-ask"><summary>Unsicher beim Benennen?</summary><div class="lk-ask-a">Grundton + Tongeschlecht: Beginnt die Tonleiter auf D und hat sie das Dur-Muster, heißt sie D-Dur. <a class="lk-ask-more" href="../tonleitertrainer.html?lernkarte=ton3_muster_erkennen">Ausführlich im Tonleitertrainer ›</a></div></details>
+            </div>
+            <a class="go" href="../tonleitertrainer.html?knoten=ton3&amp;start=thema">Jetzt üben<small>10 Aufgaben im Tonleitertrainer</small></a>
+        </div>
+
+        <div class="card">
+            <h2>Weitere Übungen zu diesem Thema</h2>
+            <ul class="subs">
+                <li><span class="kz">3a</span><span class="lbl">Dur und Moll unterscheiden</span><a href="../tonleitertrainer.html?knoten=ton3&amp;uebung=a">Üben ›</a></li>
+                <li><span class="kz">3b</span><span class="lbl">Eine Tonleiter benennen</span><a href="../tonleitertrainer.html?knoten=ton3&amp;uebung=b">Üben ›</a></li>
+                <li><span class="kz">3c</span><span class="lbl">Tonleitern ohne markierte Halbtonschritte benennen</span><a href="../tonleitertrainer.html?knoten=ton3&amp;uebung=c">Üben ›</a></li>
+                <li><span class="kz">3d</span><span class="lbl">Halbtonschritte ohne Tastatur bestimmen</span><a href="../tonleitertrainer.html?knoten=ton3&amp;uebung=d">Üben ›</a></li>
+                <li><span class="kz">3e</span><span class="lbl">Tonleitern ohne Hörbeispiel benennen</span><a href="../tonleitertrainer.html?knoten=ton3&amp;uebung=e">Üben ›</a></li>
+            </ul>
+            <p class="crumb">Teil des <a href="../tonleitertrainer.html">Tonleitertrainers</a> · <a href="../index.html">Alle Trainer</a></p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a>
+    </footer>
+</body>
+</html>
